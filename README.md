@@ -1,30 +1,43 @@
 # DARIS FURNITURE
+Standalone Next.js 15 + React 19 furniture storefront and admin dashboard, connected to a dedicated Supabase project.
 
-Independent premium furniture storefront for Algeria, based on the supplied editorial desktop and mobile furniture references.
+## Connected services
+- GitHub: Aristole34/DARIS-MEUBILIER-
+- Supabase project: daris-furniture
+- Project reference: itlcnifjrwmeenhihltm
+- Supabase URL: https://itlcnifjrwmeenhihltm.supabase.co
+- Storage bucket: daris-products
 
-- Responsive storefront, product catalogue and shareable product pages
-- Warm cream / black / taupe / walnut visual system
-- DZD price display and guest-first checkout entry
-- Supabase schema foundation for products, images, variants, orders, delivery rates and admins
-- Separate admin route reserved for secure authenticated operations
+## Implemented
+- Responsive editorial storefront and category browsing.
+- Individual product landing pages.
+- Product and image catalogue backed by Supabase.
+- Admin email/password authentication.
+- Product create, edit, publish/unpublish and stock controls.
+- Orders dashboard and status management.
+- Delivery-rate management; only confirmed active rates are used for totals.
+- Atomic server-side order submission RPC with stock validation and decrement.
+- Row Level Security and a private admin authorization helper.
 
-## Setup
-1. Copy .env.example to .env.local.
-2. Create a Supabase project and run supabase/schema.sql.
-3. Add the Supabase URL and publishable key to environment variables, plus a server-only DATABASE_URL for direct Postgres transactions.
-4. Configure Supabase Auth and secure admin policies before enabling admin writes.
-5. Run npm install and npm run dev.
+## Configure
+Copy .env.example to .env.local and set the Supabase URL and publishable key. Install with npm install and run npm run dev.
 
-Replace all sample products, prices, photos, stock and dimensions with verified DARIS data before launch. Delivery rates are intentionally not guessed. The checkout and admin routes are currently foundations and must be connected to secure server-side persistence before accepting real orders.
+## First administrator
+1. Create the owner account in Supabase Authentication.
+2. In Supabase SQL Editor run the following, replacing the email:
+   INSERT INTO public.admin_users(user_id,role)
+   SELECT id,'admin' FROM auth.users WHERE email='YOUR_ADMIN_EMAIL'
+   ON CONFLICT(user_id) DO UPDATE SET role='admin';
+3. Sign in at /admin/login.
 
-This is the independent DARIS project, not Beardy Wood.
+## Products and media
+Add products from the admin panel. Upload product photos to the public daris-products bucket and store each public URL in product_images.image_url. Products begin unpublished; publish only after verifying their actual price, stock and description.
 
-## First admin account
-1. Create the first user in Supabase Authentication.
-2. Copy that user's UUID.
-3. In Supabase SQL Editor, run:
-   INSERT INTO public.admin_users (user_id, role) VALUES ('YOUR-AUTH-USER-UUID', 'owner');
-4. Set the Supabase project URL and anon key in the deployment environment.
-5. Open /admin/login and sign in with that Auth account.
+## Delivery rates
+Enter the current DHD rates in the admin dashboard and mark a rate confirmed only after verifying it with the carrier. Unknown rates trigger a delivery quote rather than an invented amount.
 
-The service-role key is not required by the current browser/server-session flow and must never be committed to GitHub. Keep delivery rates inactive until the source tariff has been checked with the carrier.
+## Deployment
+Import the GitHub repository into Vercel and set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Never expose a service-role or secret key in browser code. The order action uses the Supabase RPC and does not require a direct database password.
+
+## Before launch
+Add real catalogue data, verified delivery rates, store contact details, privacy/returns policies, and test an order end-to-end. The repository has not yet been confirmed as deployed to a public production domain.
