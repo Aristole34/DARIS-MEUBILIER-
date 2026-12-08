@@ -32,7 +32,6 @@ create policy "admins manage delivery rates" on public.delivery_rates for all us
 create policy "admins manage landing campaigns" on public.landing_campaigns for all using (public.is_daris_admin()) with check (public.is_daris_admin());
 create policy "admins manage order history" on public.order_status_history for all using (public.is_daris_admin()) with check (public.is_daris_admin());
 create policy "admins read own admin role" on public.admin_users for select using (user_id=auth.uid() or public.is_daris_admin());
-create policy "admins manage own profile" on public.admin_users for all using (public.is_daris_admin()) with check (public.is_daris_admin());
 
 create policy "public read variants of published products" on public.product_variants for select using (exists(select 1 from public.products p where p.id=product_id and p.is_published=true));
 
