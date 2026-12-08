@@ -18,3 +18,13 @@ Independent premium furniture storefront for Algeria, based on the supplied edit
 Replace all sample products, prices, photos, stock and dimensions with verified DARIS data before launch. Delivery rates are intentionally not guessed. The checkout and admin routes are currently foundations and must be connected to secure server-side persistence before accepting real orders.
 
 This is the independent DARIS project, not Beardy Wood.
+
+## First admin account
+1. Create the first user in Supabase Authentication.
+2. Copy that user's UUID.
+3. In Supabase SQL Editor, run:
+   INSERT INTO public.admin_users (user_id, role) VALUES ('YOUR-AUTH-USER-UUID', 'owner');
+4. Set the Supabase project URL and anon key in the deployment environment.
+5. Open /admin/login and sign in with that Auth account.
+
+The service-role key is not required by the current browser/server-session flow and must never be committed to GitHub. Keep delivery rates inactive until the source tariff has been checked with the carrier.
