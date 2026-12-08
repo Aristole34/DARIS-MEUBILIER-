@@ -1,0 +1,4 @@
+"use client";
+import {useState} from "react";
+type Props={product:{slug:string;name:string;price:number;image:string};};
+export default function AddToCartButton({product}:Props){const [added,setAdded]=useState(false);function add(){try{const current=JSON.parse(localStorage.getItem("daris-cart")||"[]") as {slug:string;quantity:number}[];const found=current.find(x=>x.slug===product.slug);if(found)found.quantity=Math.min(20,found.quantity+1);else current.push({slug:product.slug,quantity:1});localStorage.setItem("daris-cart",JSON.stringify(current));window.dispatchEvent(new Event("daris-cart-updated"));setAdded(true);setTimeout(()=>setAdded(false),1600);}catch{setAdded(false);}}return <button className="btn" type="button" onClick={add}>{added?"Ajouté au panier ✓":"Ajouter au panier ↗"}</button>}
