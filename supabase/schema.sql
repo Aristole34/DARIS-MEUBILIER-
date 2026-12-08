@@ -14,7 +14,7 @@ create policy "public read categories" on public.categories for select using (tr
 create policy "public read published products" on public.products for select using (is_published = true);
 create policy "public read images" on public.product_images for select using (exists(select 1 from public.products p where p.id=product_id and p.is_published=true));
 create policy "public read active confirmed delivery rates" on public.delivery_rates for select using (active=true and is_confirmed=true);
--- Add secure admin write policies and a validated server-side order RPC before production. Never expose service-role keys in browser code.
+-- Guest orders use a server-only Postgres transaction; no public SECURITY DEFINER order RPC is exposed.
 
 
 -- Keep authorization helper outside exposed API schemas.
