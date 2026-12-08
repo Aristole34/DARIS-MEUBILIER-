@@ -1,1 +1,20 @@
-import type {Metadata} from "next";import Link from "next/link";import "./globals.css";export const metadata:Metadata={title:{default:"DARIS — Furniture for living",template:"%s | DARIS"},description:"Furniture, objects and considered spaces. DARIS Furniture Algeria."};export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="fr"><body><header className="header"><Link href="/" className="brand"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></Link><nav><Link href="/boutique">Boutique</Link><Link href="/#collections">Collections</Link><Link href="/#atelier">Notre approche</Link></nav><div className="header-actions"><Link href="/panier" className="cart-nav">Panier ↗</Link><Link className="admin-link" href="/admin">Administration</Link></div></header><main>{children}</main><footer className="footer"><div className="brand"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></div><p>Des pièces choisies pour habiter le quotidien.</p><div><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Link href="/admin">Espace administration</Link></div><small>© {new Date().getFullYear()} DARIS Furniture</small></footer></body></html>}
+import type {Metadata} from "next";
+import Link from "next/link";
+import "./globals.css";
+export const metadata:Metadata={title:{default:"DARIS — Furniture for living",template:"%s | DARIS"},description:"Mobilier contemporain, pièces choisies et commande simple partout en Algérie. DARIS Furniture."};
+export default function RootLayout({children}:{children:React.ReactNode}){
+ return <html lang="fr"><body>
+  <header className="header">
+   <Link href="/" className="brand" aria-label="DARIS — accueil"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></Link>
+   <nav aria-label="Navigation principale"><Link href="/boutique">Boutique</Link><Link href="/#collections">Collections</Link><Link href="/#atelier">Notre approche</Link></nav>
+   <div className="header-actions"><Link href="/panier" className="cart-nav">Mon panier <span aria-hidden="true">↗</span></Link></div>
+  </header>
+  <main>{children}</main>
+  <footer className="footer">
+   <div className="brand"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></div>
+   <p>Des pièces choisies pour habiter le quotidien.</p>
+   <div><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Link href="/#atelier">Notre approche</Link></div>
+   <small>© {new Date().getFullYear()} DARIS Furniture · Algérie</small>
+  </footer>
+ </body></html>;
+}
