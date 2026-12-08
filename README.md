@@ -11,7 +11,7 @@ Independent premium furniture storefront for Algeria, based on the supplied edit
 ## Setup
 1. Copy .env.example to .env.local.
 2. Create a Supabase project and run supabase/schema.sql.
-3. Add the Supabase URL and anon key to environment variables.
+3. Add the Supabase URL and publishable key to environment variables, plus a server-only DATABASE_URL for direct Postgres transactions.
 4. Configure Supabase Auth and secure admin policies before enabling admin writes.
 5. Run npm install and npm run dev.
 
