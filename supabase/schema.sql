@@ -49,6 +49,7 @@ begin
   if length(trim(coalesce(p_customer_name,''))) < 2 then raise exception 'INVALID_NAME'; end if;
   if trim(coalesce(p_phone,'')) !~ '^(0)(5|6|7)[0-9]{8}$' then raise exception 'INVALID_PHONE'; end if;
   if length(trim(coalesce(p_wilaya,''))) < 2 or length(trim(coalesce(p_commune,''))) < 2 then raise exception 'INVALID_ADDRESS'; end if;
+  if p_delivery_method='home' and length(trim(coalesce(p_address,''))) < 3 then raise exception 'INVALID_ADDRESS'; end if;
   if p_quantity is null or p_quantity < 1 or p_quantity > 20 then raise exception 'INVALID_QUANTITY'; end if;
   if p_delivery_method not in ('home','stopdesk') then raise exception 'INVALID_DELIVERY_METHOD'; end if;
   select * into v_product from public.products where slug=p_product_slug and is_published=true for update;
