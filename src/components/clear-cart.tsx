@@ -1,0 +1,1 @@
+"use client";import {useEffect} from "react";export default function ClearCart(){useEffect(()=>{localStorage.removeItem("daris-cart");window.dispatchEvent(new Event("daris-cart-updated"));},[]);return null;}
