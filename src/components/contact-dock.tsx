@@ -1,6 +1,6 @@
 "use client";
-const rawPhone=process.env.NEXT_PUBLIC_DARIS_PHONE||"";
-const rawWhatsApp=process.env.NEXT_PUBLIC_DARIS_WHATSAPP||rawPhone;
+const rawPhone=process.env.NEXT_PUBLIC_DARIS_PHONE||"0553186650";
+const rawWhatsApp=process.env.NEXT_PUBLIC_DARIS_WHATSAPP||"0553186650";
 function localPhone(value:string){return value.replace(/[^0-9+]/g,"");}
 function whatsappNumber(value:string){const digits=value.replace(/\D/g,"");if(!digits)return "";return digits.startsWith("0")?"213"+digits.slice(1):digits;}
 export default function ContactDock(){
