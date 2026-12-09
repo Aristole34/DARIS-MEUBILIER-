@@ -1,0 +1,10 @@
+import Link from "next/link";
+export const metadata={title:"Comment commander",description:"Les étapes simples pour commander un produit DARIS."};
+const steps=[
+ {n:"01",title:"Choisissez votre pièce",body:"Parcourez la boutique, ouvrez la fiche du produit et consultez les photos, le prix et les détails."},
+ {n:"02",title:"Choisissez les options",body:"Si plusieurs finitions ou couleurs sont proposées, sélectionnez celle que vous souhaitez."},
+ {n:"03",title:"Ajoutez au panier ou commandez directement",body:"Ajoutez plusieurs articles au panier, ou utilisez « Commander maintenant » pour passer directement à la commande."},
+ {n:"04",title:"Confirmez vos coordonnées",body:"Renseignez votre nom, téléphone, wilaya, commune et mode de livraison. Vérifiez le récapitulatif puis envoyez votre demande."},
+ {n:"05",title:"Recevez la confirmation",body:"Notre équipe vous contacte pour confirmer la disponibilité, le tarif de livraison et les détails avant la validation finale."}
+];
+export default function OrderGuide(){return <section className="shell order-guide-page"><div className="order-guide-intro"><p className="eyebrow">DARIS / GUIDE CLIENT</p><h1>Commander, en toute simplicité.</h1><p>Quelques étapes claires pour choisir votre mobilier et envoyer votre demande.</p><Link className="btn" href="/boutique">Commencer mes achats ↗</Link></div><div className="order-guide-steps">{steps.map(s=><article className="order-guide-step" key={s.n}><span>{s.n}</span><div><h2>{s.title}</h2><p>{s.body}</p></div></article>)}</div><div className="order-guide-help"><div><p className="eyebrow">BESOIN D’UN CONSEIL ?</p><h2>Nous sommes là pour vous aider.</h2><p>Contactez notre équipe avant de commander pour poser vos questions sur un produit ou la livraison.</p></div><Link className="btn" href="/boutique">Voir la boutique ↗</Link></div></section>}
