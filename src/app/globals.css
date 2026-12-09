@@ -99,3 +99,44 @@ body{background:var(--paper);-webkit-font-smoothing:antialiased}
  .product-meta{flex-direction:column;gap:6px}
  .checkout-fields{padding:20px 16px}
 }
+
+/* DARIS product actions, quick contact and guided ordering */
+.product-buy-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.product-buy-actions .btn{width:100%;margin:0;min-height:54px;padding:14px 18px;border-radius:13px}
+.product-add-button{background:#fffefa;color:var(--ink);border:1px solid var(--line)}
+.product-add-button:hover{background:#eee9df;color:var(--ink)}
+.product-order-button{background:var(--ink);color:#fff}
+.added-confirmation{margin-top:12px;padding:13px 15px;background:#edf1e8;border-radius:12px;font-size:12px;color:#43553b}
+.added-confirmation a,.buy-help a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.buy-help{font-size:11px;color:var(--muted);margin-top:14px}
+.order-guide-page{padding-top:65px;padding-bottom:80px}
+.order-guide-intro{max-width:760px;padding-bottom:45px}
+.order-guide-intro h1{font-size:clamp(44px,7vw,82px)}
+.order-guide-intro>p:not(.eyebrow){max-width:560px;color:var(--muted);line-height:1.8}
+.order-guide-steps{border-top:1px solid var(--line)}
+.order-guide-step{display:grid;grid-template-columns:90px 1fr;gap:22px;padding:27px 0;border-bottom:1px solid var(--line)}
+.order-guide-step>span{font:600 26px Manrope;color:var(--taupe)}
+.order-guide-step h2{font-size:clamp(22px,3vw,30px);margin:0 0 8px}
+.order-guide-step p{max-width:680px;margin:0;color:var(--muted);line-height:1.8;font-size:14px}
+.order-guide-help{margin-top:42px;padding:34px clamp(22px,5vw,56px);background:#ece7de;border-radius:24px;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.order-guide-help h2{font-size:clamp(25px,4vw,40px)}
+.order-guide-help p:not(.eyebrow){max-width:560px;color:var(--muted);line-height:1.7;font-size:13px}
+.order-guide-help .btn{flex:none;margin:0}
+.contact-dock{position:fixed;z-index:40;right:22px;bottom:20px;display:flex;gap:9px;align-items:center}
+.contact-dock a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 17px;border-radius:99px;box-shadow:0 8px 28px #17171426;font-size:12px;font-weight:700;transition:transform .2s}
+.contact-dock a:hover{transform:translateY(-3px)}
+.contact-call{background:#fffefa;color:var(--ink);border:1px solid var(--line)}
+.contact-whatsapp{background:#263d2b;color:#fff}
+.contact-dock b{font-size:15px}
+@media(max-width:800px){
+ .header nav{overflow-x:auto;justify-content:flex-start;gap:19px}
+ .header nav a{flex:none}
+ .order-guide-page{padding-top:40px}
+ .order-guide-step{grid-template-columns:48px 1fr;gap:13px;padding:22px 0}
+ .order-guide-step>span{font-size:20px}
+ .order-guide-help{align-items:flex-start;flex-direction:column}
+ .contact-dock{left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:.7fr 1.3fr;gap:8px}
+ .contact-dock a{min-height:48px;padding:0 12px;font-size:11px}
+ body{padding-bottom:70px}
+ .product-buy-actions{grid-template-columns:1fr}
+}
