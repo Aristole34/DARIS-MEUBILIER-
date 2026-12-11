@@ -4,6 +4,10 @@ import ProductGrid from "@/components/product-grid";
 import {supabase} from "@/lib/supabase";
 
 type CatalogItem={id:string;slug:string;name:string;category:string;subtitle:string;price:number;image:string};
+type CategoryRow={id:string;name:string};
+type ImageRow={product_id:string;image_url:string;sort_order:number};
+type ProductRow={id:string;slug:string;name:string;short_description:string|null;price_dzd:number|null;category_id:string|null};
+
 export default function Boutique(){
  const [products,setProducts]=useState<CatalogItem[]>([]);
  const [loading,setLoading]=useState(true);
@@ -17,21 +21,24 @@ export default function Boutique(){
     .or("is_published.eq.true,status.eq.published")
     .order("created_at",{ascending:false});
    if(productError){console.error("DARIS storefront products:",productError);if(alive){setError(productError.message);setLoading(false);}return;}
-   const ids=(rows||[]).map(r=>r.id);
-   const categoryIds=[...new Set((rows||[]).map(r=>r.category_id).filter(Boolean))];
+   const typedRows=(rows||[]) as ProductRow[];
+   const ids=typedRows.map(r=>r.id);
+   const categoryIds=[...new Set(typedRows.map(r=>r.category_id).filter((v):v is string=>Boolean(v)))];
    const [{data:images,error:imageError},{data:categories,error:categoryError}]=await Promise.all([
     ids.length?supabase.from("product_images").select("product_id,image_url,sort_order").in("product_id",ids).order("sort_order",{ascending:true}):Promise.resolve({data:[],error:null} as any),
     categoryIds.length?supabase.from("categories").select("id,name").in("id",categoryIds):Promise.resolve({data:[],error:null} as any)
    ]);
    if(imageError)console.error("DARIS storefront images:",imageError);
    if(categoryError)console.error("DARIS storefront categories:",categoryError);
-   const categoryMap=new Map((categories||[]).map(c=>[c.id,c.name]));
+   const categoryRows=(categories||[]) as CategoryRow[];
+   const imageRows=(images||[]) as ImageRow[];
+   const categoryMap=new Map<string,string>(categoryRows.map((c:CategoryRow):[string,string]=>[c.id,c.name]));
    const imageMap=new Map<string,string>();
-   for(const image of images||[])if(!imageMap.has(image.product_id))imageMap.set(image.product_id,image.image_url);
-   const mapped=(rows||[]).map(r=>({id:r.id,slug:r.slug,name:r.name,category:categoryMap.get(r.category_id)||"Mobilier",subtitle:r.short_description||"Collection DARIS",price:Number(r.price_dzd||0),image:imageMap.get(r.id)||""}));
+   for(const image of imageRows)if(!imageMap.has(image.product_id))imageMap.set(image.product_id,image.image_url);
+   const mapped:CatalogItem[]=typedRows.map((r:ProductRow)=>({id:r.id,slug:r.slug,name:r.name,category:categoryMap.get(r.category_id||"")||"Mobilier",subtitle:r.short_description||"Collection DARIS",price:Number(r.price_dzd||0),image:imageMap.get(r.id)||"https://images.unsplash.com/photo-1598300053653-7c4f8c8b4f2d?w=1000"}));
    if(alive){setProducts(mapped);setLoading(false);}
   }
-  load().catch(e=>{console.error(e);if(alive){setError("Impossible de charger le catalogue.");setLoading(false);}});
+  load().catch(e=>{console.error(e);if(alive){setError(e instanceof Error?e.message:"Impossible de charger le catalogue.");setLoading(false);}});
   return ()=>{alive=false;};
  },[]);
  return <section className="shell catalog">
