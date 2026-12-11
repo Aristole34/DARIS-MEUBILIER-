@@ -230,3 +230,79 @@ body{background:var(--paper);-webkit-font-smoothing:antialiased}
  .gallery-thumbs button,.thumb{width:88px;height:88px}
  .product-detail{grid-template-columns:1fr}
 }
+
+
+/* DARIS ADMIN — clean operations dashboard */
+.admin-wrap{max-width:1600px;padding:30px clamp(18px,3vw,48px) 70px;min-height:100vh}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:10px 0 28px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.admin-top h1{font-size:clamp(34px,4vw,52px);margin:5px 0 7px;letter-spacing:-.06em}
+.admin-top>div:first-child>p:last-child{font-size:12px;color:var(--muted);margin:0}
+.admin-top-actions{display:flex;align-items:center;gap:10px}
+.admin-store-link,.admin-top-actions .btn{margin:0;min-height:42px;padding:0 17px;border-radius:11px;font-size:12px}
+.admin-store-link{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fffefa}
+.admin-layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:26px;align-items:start}
+.admin-sidebar{position:sticky;top:22px;min-height:calc(100vh - 150px);background:#22231f;color:#f8f6f0;border-radius:18px;padding:22px 14px;display:flex;flex-direction:column}
+.admin-sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 27px;border-bottom:1px solid #ffffff20}
+.admin-brand-mark{width:38px;height:38px;border-radius:12px;background:#d6c3a8;color:#25231e;display:grid;place-items:center;font:800 25px Manrope}
+.admin-sidebar-brand b{display:block;font:800 14px Manrope;letter-spacing:.08em}
+.admin-sidebar-brand small{display:block;color:#aaa99f;font-size:8px;letter-spacing:.18em;margin-top:3px}
+.admin-nav-label{margin:25px 10px 10px;color:#929188;font-size:9px;letter-spacing:.16em}
+.admin-nav{display:grid;gap:5px}
+.admin-nav a{display:flex;align-items:center;gap:13px;padding:12px 11px;border-radius:10px;color:#d8d6ce;font-size:12px;transition:background .18s,color .18s}
+.admin-nav a:first-child,.admin-nav a:hover{background:#ffffff16;color:#fff}
+.admin-nav a:first-letter{font-size:17px;color:#d6c3a8}
+.admin-sidebar-bottom{margin-top:auto;padding:18px 9px 3px;border-top:1px solid #ffffff20;color:#b8b7ae;font-size:10px}
+.admin-online-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#91b78a;margin-right:7px;box-shadow:0 0 0 4px #91b78a20}
+.admin-main{min-width:0;display:grid;gap:20px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.admin-stats article{background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:19px 20px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 5px 18px #29251d06}
+.admin-stats article span{font-size:11px;color:var(--muted)}
+.admin-stats article b{font:700 29px Manrope;letter-spacing:-.05em}
+.admin-panel.admin-wide{max-width:none;width:100%;padding:24px;border-radius:16px;background:#fffefa;border:1px solid var(--line);box-shadow:0 5px 22px #29251d06;scroll-margin-top:24px}
+.admin-panel h2{font-size:25px;letter-spacing:-.045em;margin:5px 0 18px}
+.admin-panel .eyebrow{font-size:9px;letter-spacing:.16em;margin:0 0 6px}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.admin-section-head h2{margin:3px 0}
+.admin-section-head>a{font-size:11px;font-weight:700;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:#f8f6f1}
+.admin-product-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.admin-product-form input,.admin-product-form select,.admin-product-form textarea,.admin-inline-form input,.admin-status-form select{min-width:0;width:100%;padding:12px 13px;border:1px solid #e4dfd6;border-radius:9px;background:#fcfbf8;color:var(--ink);font:12px 'DM Sans',sans-serif;outline:none}
+.admin-product-form input:focus,.admin-product-form select:focus,.admin-product-form textarea:focus,.admin-inline-form input:focus,.admin-status-form select:focus{border-color:#a58a70;box-shadow:0 0 0 3px #a58a7018}
+.admin-product-form textarea,.admin-product-form .admin-upload-label{grid-column:1/-1}
+.admin-upload-label{display:grid;gap:8px;padding:13px;border:1px dashed #cfc6b8;border-radius:10px;color:var(--muted);font-size:11px}
+.admin-upload-label input{border:0;padding:0;background:transparent}
+.admin-product-form button,.admin-inline-form button,.publish-button,.landing-edit-form button,.admin-status-form button{border:0;border-radius:9px;min-height:39px;padding:0 15px;background:#24241f;color:#fff;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,transform .18s}
+.admin-product-form button:hover,.admin-inline-form button:hover,.publish-button:hover,.landing-edit-form button:hover,.admin-status-form button:hover{background:#625542;transform:translateY(-1px)}
+.admin-product-form>.btn{grid-column:1/-1;justify-self:start;margin:4px 0 0}
+.admin-hint{font-size:11px;color:var(--muted);line-height:1.7}
+.admin-product-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px 0;border-top:1px solid #eeeae3}
+.admin-product-thumb{width:62px;height:62px;position:relative;overflow:hidden;border-radius:10px;background:#eeeae3}
+.admin-product-main{min-width:0}
+.admin-product-main>b{display:block;font-size:12px}
+.admin-product-main>small{display:block;color:var(--muted);font-size:10px;margin:4px 0 9px}
+.admin-inline-form{display:flex;gap:7px;max-width:620px}
+.admin-inline-form input{max-width:180px;padding:9px 10px;font-size:11px}
+.admin-inline-form button{min-height:34px;white-space:nowrap}
+.publish-button{background:#eeeae3;color:#38352f;border:1px solid #e3ddd2;white-space:nowrap}
+.publish-button:hover{background:#e2d9cb;color:#24241f}
+.admin-order{padding:18px;margin-top:12px;border:1px solid #ebe6dd;border-radius:13px;background:#fffefa}
+.admin-order-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-order-head b{font:700 14px Manrope}
+.admin-order-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.order-status{padding:6px 9px;border-radius:99px;background:#f0ece4;color:#615747;font-size:9px;font-weight:700}
+.admin-order-customer{display:flex;gap:8px 18px;flex-wrap:wrap;margin:15px 0;font-size:11px;color:var(--muted)}
+.admin-order-customer b{color:var(--ink)}
+.admin-order-items{padding:11px 0;border-top:1px solid #eeeae3;border-bottom:1px solid #eeeae3}
+.admin-order-items p{display:flex;justify-content:space-between;gap:15px;font-size:11px;color:#555149}
+.admin-order-items b{white-space:nowrap;color:var(--ink)}
+.admin-order-total{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:13px 0;font-size:10px;color:var(--muted)}
+.admin-order-total>b{font:700 15px Manrope;color:var(--ink);white-space:nowrap}
+.admin-status-form{display:flex;gap:8px;max-width:420px;margin-top:7px}
+.admin-status-form button{white-space:nowrap}
+.landing-admin-row{padding:17px 0;border-top:1px solid #eeeae3}
+.landing-edit-form{gap:9px}
+.landing-edit-form button{min-height:39px}
+.delivery-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:15px}
+.delivery-list p{margin:0;padding:10px 12px;border-radius:8px;background:#f7f5f0;font-size:10px;color:#625e57}
+.admin-wrap>.admin-top .btn{background:#24241f}
+@media(max-width:950px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:0;padding:14px}.admin-sidebar-brand{padding-bottom:12px}.admin-nav-label{margin-top:14px}.admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-nav a{justify-content:center}.admin-sidebar-bottom{margin-top:13px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admin-wrap{padding:18px 14px 55px}.admin-top{align-items:flex-start;flex-direction:column}.admin-top-actions{width:100%;flex-wrap:wrap}.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-nav a{justify-content:flex-start}.admin-stats{gap:8px}.admin-stats article{min-height:94px;padding:14px}.admin-stats article b{font-size:24px}.admin-panel.admin-wide{padding:17px}.admin-product-form{grid-template-columns:1fr}.admin-product-form textarea,.admin-product-form .admin-upload-label,.admin-product-form>.btn{grid-column:auto}.admin-product-row{grid-template-columns:48px minmax(0,1fr);gap:10px}.admin-product-thumb{width:48px;height:48px}.admin-product-row>form:last-child{grid-column:2;justify-self:start}.admin-inline-form{flex-wrap:wrap}.admin-inline-form input{max-width:calc(50% - 4px)}.admin-inline-form button{flex:1}.admin-order{padding:13px}.admin-order-total{align-items:flex-start;flex-direction:column}.delivery-list{grid-template-columns:1fr}}
