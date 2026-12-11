@@ -1,1 +1,6 @@
-import Link from "next/link";import {notFound} from "next/navigation";import {getProducts,formatProductPrice} from "@/lib/catalog";import ProductGallery from "@/components/product-gallery";import ProductBuyBox from "@/components/product-buy-box";export const dynamic="force-dynamic";export default async function ProductPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const products=await getProducts();const p=products.find(x=>x.slug===slug);if(!p)notFound();return <section className="shell detail"><ProductGallery images={p.images} name={p.name}/><div className="detail-copy"><p className="eyebrow">DARIS / {p.category}</p><h1 style={{fontSize:"clamp(42px,6vw,76px)"}}>{p.name}</h1><p>{p.subtitle}</p><div className="detail-price">{formatProductPrice(p)}</div><p>{p.description}</p><div className="product-specs"><p><b>Matière</b><span>{p.material}</span></p><p><b>Dimensions</b><span>{p.dimensions}</span></p></div><p className="detail-delivery">Disponibilité et délai de livraison confirmés par notre équipe après réception de la commande.</p><ProductBuyBox product={{slug:p.slug,name:p.name,price:p.price,image:p.image}} colors={p.colors}/><p><Link href="/panier">Voir mon panier ↗</Link></p><p><Link href="/boutique">← Retour à la boutique</Link></p></div></section>}
+import {redirect} from "next/navigation";
+export const dynamic="force-dynamic";
+export default async function FrenchProductRoute({params}:{params:Promise<{slug:string}>}){
+ const {slug}=await params;
+ redirect("/p/"+encodeURIComponent(slug));
+}
