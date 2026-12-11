@@ -361,3 +361,92 @@ body{background:var(--paper);-webkit-font-smoothing:antialiased}
 .admin-order-note{display:block;max-width:160px;margin-top:7px;color:var(--muted);font-size:9px}
 @media(max-width:950px){.admin-shortcuts{grid-template-columns:1fr}.admin-quick-actions{width:100%}}
 @media(max-width:600px){.admin-welcome h2{font-size:25px}.admin-quick-actions a{flex:1}.admin-stats article em{font-size:8px}}
+
+
+/* DARIS ADMIN — dedicated phone layout (no desktop-width tables) */
+@media(max-width:700px){
+  .admin-wrap{width:100%;max-width:100%;padding:14px 12px 42px;overflow:hidden}
+  .admin-top{gap:12px;padding:8px 2px 18px;margin-bottom:14px}
+  .admin-top h1{font-size:32px;margin:4px 0}
+  .admin-top>div:first-child>p:last-child{overflow-wrap:anywhere}
+  .admin-top-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  .admin-top-actions form,.admin-top-actions .btn{width:100%}
+  .admin-top-actions .btn,.admin-store-link{min-height:42px;padding:0 9px;font-size:11px}
+  .admin-layout{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+  .admin-sidebar{width:100%;min-height:0;padding:12px;border-radius:14px}
+  .admin-sidebar-brand{padding:2px 4px 10px}
+  .admin-sidebar-brand small{font-size:7px}
+  .admin-nav-label{margin:12px 4px 8px;font-size:8px}
+  .admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .admin-nav a{justify-content:flex-start;min-height:40px;padding:9px 8px;font-size:11px}
+  .admin-sidebar-bottom{margin-top:10px;padding:10px 4px 0}
+  .admin-main{width:100%;min-width:0;gap:13px}
+  .admin-welcome{display:block}
+  .admin-welcome h2{font-size:25px}
+  .admin-welcome>div:first-child>p:last-child{line-height:1.5}
+  .admin-quick-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-top:12px}
+  .admin-quick-actions a{min-height:40px;padding:8px;font-size:10px}
+  .admin-quick-actions a:first-child{grid-column:1/-1}
+  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .admin-stats article{min-width:0;min-height:92px;padding:11px;border-radius:12px}
+  .admin-stats article span{font-size:9px;line-height:1.35}
+  .admin-stats article b{font-size:22px;overflow-wrap:anywhere}
+  .admin-stats article em{font-size:8px;line-height:1.35}
+  .admin-shortcuts{grid-template-columns:1fr;gap:7px}
+  .admin-shortcuts>a{padding:12px;grid-template-columns:auto 1fr}
+  .admin-shortcuts small,.admin-shortcuts strong{grid-column:2}
+  .admin-panel.admin-wide{width:100%;min-width:0;padding:14px;border-radius:13px}
+  .admin-panel h2{font-size:22px}
+  .admin-product-form{grid-template-columns:minmax(0,1fr);gap:9px}
+  .admin-product-form input,.admin-product-form select,.admin-product-form textarea{min-height:42px;font-size:13px}
+  .admin-product-form textarea,.admin-product-form .admin-upload-label,.admin-product-form>.btn{grid-column:1}
+  .admin-product-form>.btn{width:100%;white-space:normal;line-height:1.4;padding:11px}
+  .admin-section-head{align-items:flex-start;flex-direction:column}
+  .admin-section-head>a{width:100%;justify-content:center}
+  .admin-table-wrap{overflow:visible;border:0;border-radius:0}
+  .admin-data-table,.orders-data-table{display:block;width:100%;min-width:0;font-size:12px}
+  .admin-data-table thead{display:none}
+  .admin-data-table tbody{display:grid;gap:10px}
+  .admin-data-table tbody tr{display:block;min-width:0;padding:10px;border:1px solid #e9e3d9;border-radius:12px;background:#fffefa;box-shadow:0 3px 12px #29251d08}
+  .admin-data-table tbody td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;min-width:0;padding:9px 2px;border-top:1px solid #f0ede7;text-align:right;overflow-wrap:anywhere}
+  .admin-data-table tbody td:first-child{border-top:0}
+  .admin-data-table tbody td:before{flex:0 0 88px;text-align:left;color:#81796d;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .admin-data-table tbody td:nth-child(1):before{content:"Produit"}
+  .admin-data-table tbody td:nth-child(2):before{content:"Prix"}
+  .admin-data-table tbody td:nth-child(3):before{content:"Stock"}
+  .admin-data-table tbody td:nth-child(4):before{content:"Visibilité"}
+  .admin-data-table tbody td:nth-child(5):before{content:"Actions"}
+  .admin-table-product{min-width:0;flex:1;text-align:left}
+  .admin-table-product b,.admin-table-product small{max-width:100%;overflow-wrap:anywhere}
+  .admin-product-thumb,.admin-product-placeholder{width:42px;height:42px}
+  .admin-cell-edit,.admin-stock-edit{justify-content:flex-end;max-width:150px}
+  .admin-cell-edit input,.admin-stock-edit input{width:82px}
+  .admin-row-actions{flex-wrap:wrap;justify-content:flex-end}
+  .orders-data-table tbody td:nth-child(1):before{content:"Commande"}
+  .orders-data-table tbody td:nth-child(2):before{content:"Client"}
+  .orders-data-table tbody td:nth-child(3):before{content:"Livraison"}
+  .orders-data-table tbody td:nth-child(4):before{content:"Articles"}
+  .orders-data-table tbody td:nth-child(5):before{content:"Total"}
+  .orders-data-table tbody td:nth-child(6):before{content:"Statut"}
+  .orders-data-table tbody td{font-size:11px}
+  .orders-data-table tbody td>small{font-size:9px}
+  .orders-data-table tbody td:nth-child(4){display:block;text-align:left}
+  .orders-data-table tbody td:nth-child(4):before{display:block;margin-bottom:7px}
+  .admin-order-table-item{min-width:0;padding:7px 0}
+  .admin-order-table-item span,.admin-order-table-item b{text-align:left}
+  .admin-table-status{min-width:0;width:min(100%,190px)}
+  .admin-table-status select,.admin-table-status button{min-height:38px;font-size:11px}
+  .landing-admin-row{min-width:0}
+  .landing-edit-form{display:grid;grid-template-columns:1fr;min-width:0}
+  .landing-edit-form input,.landing-edit-form textarea{min-width:0;width:100%}
+  .delivery-list{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .admin-wrap{padding-left:9px;padding-right:9px}
+  .admin-panel.admin-wide{padding:11px}
+  .admin-stats article{padding:9px}
+  .admin-data-table tbody tr{padding:8px}
+  .admin-data-table tbody td:before{flex-basis:72px;font-size:8px}
+  .admin-quick-actions{grid-template-columns:1fr}
+  .admin-quick-actions a:first-child{grid-column:auto}
+}
