@@ -24,8 +24,8 @@ export async function getProducts(): Promise<Product[]> {
     }
     if (!rows?.length) return [];
 
-    const productIds = rows.map((row: any) => row.id);
-    const categoryIds = [...new Set(rows.map((row: any) => row.category_id).filter(Boolean))];
+    const productIds: string[] = rows.map((row: any) => row.id as string);
+    const categoryIds: string[] = [...new Set(rows.map((row: any) => row.category_id as string).filter(Boolean))];
     const [{ data: imageRows, error: imageError }, { data: categoryRows, error: categoryError }] = await Promise.all([
       supabase.from("product_images").select("product_id,image_url,sort_order")
         .in("product_id", productIds).order("sort_order", { ascending: true }),
@@ -38,26 +38,28 @@ export async function getProducts(): Promise<Product[]> {
     const imagesByProduct = new Map<string, string[]>();
     for (const item of imageRows || []) {
       if (!item.image_url) continue;
-      const current = imagesByProduct.get(item.product_id) || [];
-      current.push(item.image_url);
-      imagesByProduct.set(item.product_id, current);
+      const current = imagesByProduct.get(item.product_id as string) || [];
+      current.push(item.image_url as string);
+      imagesByProduct.set(item.product_id as string, current);
     }
-    const categoryById = new Map((categoryRows || []).map((item: any) => [item.id, item.name]));
-    return rows.map((row: any) => {
-      const images = imagesByProduct.get(row.id) || [];
+    const categoryById = new Map<string, string>(
+      (categoryRows || []).map((item: any) => [item.id as string, item.name as string] as [string, string])
+    );
+    return rows.map((row: any): Product => {
+      const images = imagesByProduct.get(row.id as string) || [];
       const specs = row.specifications || {};
-      const category = categoryById.get(row.category_id) || "Mobilier";
+      const category: string = categoryById.get(row.category_id as string) || "Mobilier";
       return {
-        id: row.id, slug: row.slug, name: row.name, category,
+        id: row.id as string, slug: row.slug as string, name: row.name as string, category,
         price: Number(row.price_dzd || 0),
-        subtitle: row.short_description || category,
-        description: row.description || "", image: images[0] || "", images,
-        material: specs.material || "À confirmer",
-        dimensions: specs.dimensions || "À confirmer",
+        subtitle: (row.short_description || category) as string,
+        description: (row.description || "") as string, image: images[0] || "", images,
+        material: (specs.material || "À confirmer") as string,
+        dimensions: (specs.dimensions || "À confirmer") as string,
         colors: Array.isArray(specs.colors) ? specs.colors : [],
         featured: Boolean(row.featured), demo: false,
       };
-    }).filter((product: Product) => product.price >= 0);
+    });
   } catch (error) {
     console.error("DARIS catalog unexpected error:", error);
     return [];
