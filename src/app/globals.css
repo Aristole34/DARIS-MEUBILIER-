@@ -450,3 +450,33 @@ body{background:var(--paper);-webkit-font-smoothing:antialiased}
   .admin-quick-actions{grid-template-columns:1fr}
   .admin-quick-actions a:first-child{grid-column:auto}
 }
+
+/* DARIS admin app navigation: each workspace opens as its own page */
+body:has(.admin-wrap)>.header,
+body:has(.admin-wrap)>.footer,
+body:has(.admin-wrap)>.contact-dock{display:none!important}
+body:has(.admin-wrap)>main{margin:0;padding:0;min-height:100vh}
+.admin-nav a.is-active{background:#ffffff20;color:#fff;box-shadow:inset 3px 0 0 #d6c3a8}
+.admin-nav a:not(.is-active):hover{background:#ffffff12}
+.admin-main{align-content:start}
+.admin-back-overview{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font-size:12px;font-weight:700}
+.admin-back-overview:hover{border-color:#b9a68e;background:#f8f6f1}
+.admin-overview{display:grid;gap:18px}
+.admin-shortcuts>a{min-width:0}
+.admin-shortcuts>a:hover{background:#fbfaf6}
+@media(max-width:950px){
+ .admin-layout{display:grid;grid-template-columns:1fr;gap:14px}
+ .admin-sidebar{position:static;min-height:0}
+ .admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-nav a{justify-content:flex-start;min-height:46px}
+ .admin-main{width:100%;min-width:0}
+}
+@media(max-width:600px){
+ .admin-wrap{padding-top:12px}
+ .admin-sidebar{padding:12px}
+ .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .admin-nav a{min-height:46px;padding:10px;font-size:11px}
+ .admin-main{gap:12px}
+ .admin-back-overview{width:100%;min-height:42px}
+ .admin-panel.admin-wide{margin:0}
+}
