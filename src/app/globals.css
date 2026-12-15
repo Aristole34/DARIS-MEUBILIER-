@@ -495,3 +495,31 @@ body:has(.admin-wrap)>main{margin:0;padding:0;min-height:100vh}
 /* DARIS: simple customer journey */
 .store-section-help{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.6}.store-card-link{display:inline-flex;margin:0 3px 12px;color:#5f6d45;font-size:12px;font-weight:700}.store-category-section .category{display:flex;flex-direction:column;gap:12px;min-height:112px;justify-content:space-between}.store-category-section .category span{font:700 19px Manrope}.store-category-section .category b{font-size:11px;color:#69734f}.store-howto{padding-top:25px}.store-howto-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}.store-howto-grid article{padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--white)}.store-howto-grid article>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e8ebdf;color:#52613b;font-weight:800}.store-howto-grid h3{font-size:19px;margin:16px 0 8px}.store-howto-grid p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}.catalog-result-count{font-size:12px;color:var(--muted);margin:-10px 0 18px}.text-button{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font:600 13px 'DM Sans';padding:8px 0}.dar-back-to-shop{display:inline-flex;margin-top:20px;font-size:12px;text-decoration:underline;text-underline-offset:4px;color:#626e48}.dar-product-add{display:flex;align-items:center;justify-content:space-between;background:#718047;color:white}.dar-product-add:hover{background:#5e6d3a}.added-confirmation{padding:12px 14px;border-radius:12px;background:#edf1e5;color:#455432;font-size:12px}.added-confirmation a{font-weight:700;text-decoration:underline;text-underline-offset:3px}.checkout-steps{display:flex;gap:26px;flex-wrap:wrap;padding:0;margin:22px 0;list-style:none;color:var(--muted);font-size:12px}.checkout-steps li{display:flex;align-items:center;gap:8px}.checkout-steps li:before{content:"✓";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e7ebdf;color:#53633b;font-weight:800}.order-success-panel{max-width:680px;margin:40px auto;text-align:center}.order-success-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;margin:0 auto 18px;background:#e7ebdf;color:#52633c;font-size:30px;font-weight:800}.order-reference{display:inline-block;padding:12px 18px;border:1px dashed #aaa18f;border-radius:10px;font:700 19px Manrope;letter-spacing:.05em}.order-success-actions{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}.order-success-actions>a:last-child{font-size:12px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:800px){.store-howto-grid{grid-template-columns:1fr}.store-howto-grid article{padding:18px}.store-category-section .categories{grid-template-columns:repeat(2,minmax(0,1fr))}.checkout-steps{gap:12px;font-size:10px}}
+
+/* DARIS mobile shopping dock and navy footer */
+.dar-footer{margin-top:70px;padding:52px 5vw 24px;background:#111d35;color:#fff;border-radius:28px 28px 0 0}
+.dar-footer-main{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:42px;padding-bottom:38px}
+.dar-footer .brand{color:#fff}.dar-footer .brand small{color:#aab4c8}.dar-footer-brand p{max-width:280px;color:#c3cada;font-size:13px;line-height:1.8}
+.dar-footer-links,.dar-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:13px;font-size:12px;color:#d5dbea}
+.dar-footer-links>b,.dar-footer-contact>b{color:#fff;font:700 13px Manrope;margin-bottom:5px}
+.dar-footer-contact a{overflow-wrap:anywhere}.dar-footer-wa{display:inline-flex;padding:10px 14px;border:1px solid #7485a6;border-radius:99px}
+.dar-footer-bottom{max-width:1440px;margin:auto;padding-top:20px;border-top:1px solid #34415a;color:#aeb9ce;font-size:10px}
+.dar-mobile-tabs{display:none}.dar-sticky-cart{display:none}
+@media(max-width:800px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .dar-footer{margin-top:42px;padding:36px 22px calc(100px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}
+ .dar-footer-main{grid-template-columns:1fr 1fr;gap:28px 18px;padding-bottom:26px}
+ .dar-footer-brand{grid-column:1/-1}.dar-footer-links,.dar-footer-contact{gap:11px;font-size:11px}
+ .dar-mobile-tabs{position:fixed;z-index:90;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;min-height:68px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -5px 28px #111d351c;border-top:1px solid #edf0f4}
+ .dar-mobile-tabs a{display:flex;min-width:64px;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#9299a6;font-size:10px;font-weight:600}
+ .dar-mobile-tabs svg{width:20px;height:20px;stroke-width:1.8}
+ .dar-mobile-tabs a[aria-current="page"]{color:#111d35}
+ .dar-sticky-cart{position:fixed;z-index:89;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:11px;padding:10px 12px;background:#fff;border:1px solid #edf0f4;border-radius:20px;box-shadow:0 8px 30px #111d3524;min-height:66px}
+ .dar-sticky-thumb{width:44px;height:44px;flex:none;overflow:hidden;border-radius:11px;background:#eff0eb;display:grid;place-items:center;color:#111d35;font:700 20px Manrope}
+ .dar-sticky-thumb img{width:100%;height:100%;object-fit:cover}
+ .dar-sticky-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+ .dar-sticky-info b{font-size:11px;color:#202b40}.dar-sticky-info span{font-size:11px;color:#737e90}
+ .dar-sticky-cart>a{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:11px 13px;border-radius:99px;background:#111d35;color:#fff;font-size:10px;font-weight:700;white-space:nowrap}
+ body:has(.dar-sticky-cart) .dar-mobile-tabs{min-height:68px}
+}
+@media(max-width:380px){.dar-footer-main{grid-template-columns:1fr}.dar-footer-brand{grid-column:auto}.dar-sticky-cart{left:10px;right:10px;gap:8px;padding:8px}.dar-sticky-cart>a{padding:10px;font-size:9px}}
