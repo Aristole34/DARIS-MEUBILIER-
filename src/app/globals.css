@@ -573,3 +573,15 @@ body{background:var(--oak-bg);color:var(--oak-ink);font-family:Inter,'DM Sans',A
 @media(max-width:800px){.header{height:58px}.header nav{display:none}.header-actions .cart-nav{padding:9px 11px}.header-actions .cart-nav>span:nth-child(2){display:none}.oak-home,.oak-shop-page{padding:10px 14px 145px}.oak-hero{min-height:226px;padding:18px 16px;border-radius:20px}.oak-hero-copy{width:63%}.oak-hero h1{font-size:25px}.oak-hero p{font-size:10px}.oak-hero-photo{width:48%;right:0;height:88%}.oak-product-rail{grid-auto-columns:43%}.oak-product-copy{padding:9px}.oak-product-grid{gap:10px}.oak-shop-title h1{font-size:24px}.oak-trust-strip{gap:5px;padding:12px 7px}.oak-trust-strip small{font-size:8px}.oak-category-grid{gap:8px}}
 @media(max-width:360px){.oak-product-rail{grid-auto-columns:48%}.oak-hero-copy{width:68%}.oak-hero-photo{opacity:.8}}
 [dir="rtl"] .oak-hero:before{background:linear-gradient(270deg,rgba(13,37,48,.82),rgba(13,37,48,.18))}[dir="rtl"] .oak-hero-copy{text-align:right}[dir="rtl"] .oak-hero-photo{right:auto;left:3%}[dir="rtl"] .oak-search-row,[dir="rtl"] .oak-shop-top{direction:rtl}
+
+
+/* Customer journey completion: favorites and consistent page surfaces */
+.dar-shop-card,.dar-favorite-card{position:relative}
+.dar-favorite-button{position:absolute;z-index:4;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.96);color:#7d8794;box-shadow:0 3px 12px rgba(15,27,45,.12);cursor:pointer;transition:transform .18s,color .18s}
+.dar-favorite-button:active{transform:scale(.9)}.dar-favorite-button.is-saved{color:var(--oak-red,#c73542)}
+.dar-product-title-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.dar-product-title-row .dar-favorite-button{position:static;flex:none}
+.dar-favorites-page{padding-top:48px;padding-bottom:145px;min-height:65vh}.dar-favorites-page h1{font-size:clamp(38px,7vw,72px);margin:14px 0}.dar-favorites-intro{color:var(--muted);margin:0 0 30px;line-height:1.7}.dar-favorite-card>a{display:block}
+.dar-mobile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dar-mobile-tabs a{min-width:0}
+@media(max-width:800px){.dar-mobile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.dar-favorites-page{padding:28px 14px 150px}.dar-favorites-page .oak-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[dir="rtl"] .dar-favorite-button{right:auto;left:10px}
