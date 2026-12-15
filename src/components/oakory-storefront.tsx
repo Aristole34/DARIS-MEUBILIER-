@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Filter, Heart, Home, Search, ShoppingBag, SlidersHorizontal, UserRound, X, Store, ClipboardList } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Filter, Heart, Home, Search, ShoppingBag, SlidersHorizontal, X, Store } from "lucide-react";
 
 export type OakoryProduct = {
   id?: string; slug: string; name: string; category: string; price: number;
@@ -82,7 +82,7 @@ export function OakoryHome({products}:{products:OakoryProduct[]}) {
   const featured=products.filter(p=>p.featured);
   const slides=featured.length?featured:products.filter(p=>p.image).slice(0,3);
   const picks=products.filter(p=>p.featured);
-  const shown=picks.length?picks:products;
+  const shown=picks;
   const filtered=shown.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle].join(" ").toLowerCase().includes(search.toLowerCase()));
   const active=slides[slide]||slides[0];
   return <div className="oak-page">
@@ -96,7 +96,7 @@ export function OakoryHome({products}:{products:OakoryProduct[]}) {
         {slides.length>1?<button className="oak-hero-next" onClick={()=>setSlide((slide+1)%slides.length)} aria-label="Bannière suivante"><ArrowRight size={17}/></button>:null}
       </section>:<section className="oak-hero-empty"><b>DARIS</b><h1>Votre intérieur, votre style.</h1><p>Découvrez les produits disponibles dans notre catalogue.</p><Link href="/boutique">Explorer la boutique <ArrowRight size={16}/></Link></section>}
     </section>
-    <section className="oak-section">
+    <section className="oak-section" id="collections">
       <div className="oak-section-heading"><div><span>NOTRE SÉLECTION</span><h2>Les plus demandés</h2></div><Link href="/boutique">Voir tout <ArrowUpRight size={15}/></Link></div>
       {filtered.length?<div className="oak-products-rail">{filtered.map(p=><ProductCard key={p.slug} product={p}/>)}</div>:<div className="oak-empty">Aucun produit ne correspond à votre recherche.</div>}
     </section>
