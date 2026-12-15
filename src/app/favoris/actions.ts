@@ -1,0 +1,6 @@
+"use server";
+import {createHash} from "node:crypto";
+import {createClient} from "@/lib/supabase/server";
+function keyHash(code:string){const clean=code.trim().toUpperCase();if(!/^[A-Z2-9]{32}$/.test(clean))throw new Error("Code de synchronisation invalide.");return createHash("sha256").update(clean).digest("hex")}
+export async function syncGuestFavorites(code:string,slugs:string[]){try{const hash=keyHash(code);const safe=[...new Set(slugs.filter(s=>typeof s==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}$/.test(s)))].slice(0,300);const db=await createClient();const {data,error}=await db.rpc("daris_guest_favorites_put",{p_key_hash:hash,p_product_slugs:safe});if(error||data!==true)return {ok:false,message:"Synchronisation indisponible. Réessayez."};return {ok:true}}catch(e){return {ok:false,message:e instanceof Error?e.message:"Erreur de synchronisation."}}}
+export async function loadGuestFavorites(code:string){try{const hash=keyHash(code);const db=await createClient();const {data,error}=await db.rpc("daris_guest_favorites_get",{p_key_hash:hash});if(error)return {ok:false,slugs:[] as string[]};return {ok:true,slugs:Array.isArray(data)?data.filter((s):s is string=>typeof s==="string"):[]}}catch{return {ok:false,slugs:[] as string[]}}}
