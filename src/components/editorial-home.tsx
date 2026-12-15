@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, PackageCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, PackageCheck, Search } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 
 type CartLine = { slug: string; quantity: number };
@@ -81,20 +81,21 @@ function MiniCart({ products }: { products: Product[] }) {
 
 export default function EditorialHome({ products }: { products: Product[] }) {
   const [slide, setSlide] = useState(0);
+  const [search, setSearch] = useState("");
   const [showWhatsApp, setShowWhatsApp] = useState(true);
   const touchStart = useRef<number | null>(null);
-  const visible = useMemo(() => products.filter((p) => p.image && p.price > 0), [products]);
+  const visible = useMemo(() => products.filter((p) => p.price > 0 && [p.name, p.category, p.subtitle, p.material, p.dimensions, ...(p.colors || [])].join(" ").toLowerCase().includes(search.trim().toLowerCase())), [products, search]);
   const featured = visible.filter((p) => p.featured);
   const heroProducts = (featured.length ? featured : visible).slice(0, 5);
   const categories = useMemo(() => {
     const map = new Map<string, { count: number; image: string; slug: string }>();
-    for (const product of products) {
+    for (const product of visible) {
       const current = map.get(product.category);
       if (current) current.count += 1;
       else map.set(product.category, { count: 1, image: product.image, slug: product.slug });
     }
     return [...map.entries()].filter(([name]) => Boolean(name)).map(([name, value]) => ({ name, ...value }));
-  }, [products]);
+  }, [visible]);
   const current = heroProducts[slide] || heroProducts[0];
   const waRaw = process.env.NEXT_PUBLIC_DARIS_WHATSAPP || process.env.NEXT_PUBLIC_DARIS_PHONE || "";
   const phone = (process.env.NEXT_PUBLIC_DARIS_PHONE || "").replace(/[^0-9+]/g, "");
@@ -143,9 +144,9 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       </Link>)}</div>
     </section> : null}
 
-    {featured.length > 0 ? <section className="dh-section dh-products-section">
+    {(featured.length ? featured : visible).length > 0 ? <section className="dh-section dh-products-section">
       <div className="dh-section-heading"><div><span>LA SÉLECTION DARIS</span><h2>À découvrir.</h2></div><Link href="/boutique">Voir tout <ArrowUpRight size={15}/></Link></div>
-      <div className="dh-product-rail">{featured.slice(0, 8).map((product, index) => <ProductTile key={product.slug} product={product} priority={index === 0}/>)}</div>
+      <div className="dh-product-rail">{(featured.length ? featured : visible).slice(0, 8).map((product, index) => <ProductTile key={product.slug} product={product} priority={index === 0}/>)}</div>
     </section> : null}
 
     <section className="dh-how">
