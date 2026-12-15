@@ -127,6 +127,6 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
 export function OakoryBottomNav() {
   const [path,setPath]=useState("/");
   useEffect(()=>{setPath(window.location.pathname)},[]);
-  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store}];
+  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store},{href:"/panier",label:"Panier",icon:ShoppingBag}];
   return <nav className="oak-bottom-nav" aria-label="Navigation mobile">{items.map(item=>{const Icon=item.icon;return <Link key={item.href} href={item.href} className={path===item.href?"active":""}><Icon size={19}/><span>{item.label}</span></Link>})}</nav>;
 }
