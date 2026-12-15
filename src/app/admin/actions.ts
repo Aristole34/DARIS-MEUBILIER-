@@ -525,3 +525,5 @@ export async function deleteProduct(formData: FormData) {
   refreshStore();
   redirect("/admin?section=catalogue&saved=product-deleted");
 }
+
+// Admin product editor restoration verified in the main branch.
