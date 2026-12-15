@@ -806,3 +806,8 @@ body:has(.dh-home) .header-search{display:grid;place-items:center;width:36px;hei
 .admin-image-manager-actions small{font-size:11px;color:#64748b}
 .admin-image-manager-actions button{border:0;border-radius:8px;padding:6px 9px;background:#f2e7e7;color:#9a3434;font-size:12px;cursor:pointer}
 .admin-image-manager-actions button:disabled{opacity:.55;cursor:wait}
+
+.cart-thumb-fallback{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,#e8eff8,#d5e1ef);color:#48617f;font-size:12px;font-weight:800;letter-spacing:.12em}
+.cart-qty button:disabled{opacity:.35;cursor:not-allowed}
+.cart-row .form-error{grid-column:1/-1}
+@media(max-width:700px){.cart-row{grid-template-columns:76px minmax(0,1fr);gap:12px}.cart-thumb{height:84px}.cart-qty{grid-column:2;justify-self:start}.cart-row>.remove-item{grid-column:2;justify-self:start}.cart-row> b:last-of-type{grid-column:1/-1;text-align:right}}
