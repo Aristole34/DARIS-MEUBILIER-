@@ -35,7 +35,7 @@ export default async function ProductLandingPage({params}:{params:Promise<{slug:
  if(landingError) console.error("DARIS landing campaign query:",landingError.message);
  if(imageError) console.error("DARIS product images query:",imageError.message);
  const images=(imageRows||[]).map((x:any)=>x.image_url).filter((x:any)=>typeof x==="string"&&x.length>0);
- const heroImage=images[0]||"https://images.unsplash.com/photo-1598300053653-7c4f8c8b4f2d?w=1400";
+ const heroImage=images[0]||"";
  const specs=product.specifications||{};
  const colors=Array.isArray(specs.colors)?specs.colors:[];
  const money=new Intl.NumberFormat("fr-DZ",{style:"currency",currency:"DZD",maximumFractionDigits:0}).format(Number(product.price_dzd||0));
@@ -47,7 +47,7 @@ export default async function ProductLandingPage({params}:{params:Promise<{slug:
   <header className="landing-header"><Link href="/" className="landing-brand">DARIS <span>FURNITURE</span></Link><Link href="/boutique">Voir la boutique ↗</Link></header>
   <section className="landing-hero">
    <div className="landing-copy"><p className="eyebrow">DARIS / {category?.name||"COLLECTION"}</p><p className="landing-kicker">UNE PIÈCE POUR VOTRE INTÉRIEUR</p><h1>{title}</h1><p className="landing-subtitle">{subtitle}</p><div className="landing-price">{money}</div><LandingOrderButton slug={product.slug} label={landing?.cta_text||"Commander maintenant"}/><p className="landing-trust">Commande simple · Confirmation par notre équipe · Livraison selon votre wilaya</p></div>
-   <div className="landing-visual"><Image src={heroImage} alt={product.name} fill priority unoptimized sizes="(max-width:800px) 100vw, 55vw"/><span>COLLECTION DARIS</span></div>
+   <div className="landing-visual">{heroImage?<Image src={heroImage} alt={product.name} fill priority unoptimized sizes="(max-width:800px) 100vw, 55vw"/>:<div className="landing-no-image"><b>DARIS</b><span>Photos bientôt disponibles</span></div>}<span>COLLECTION DARIS</span></div>
   </section>
   <section className="landing-details"><div><p className="eyebrow">01 / LA PIÈCE</p><h2>{product.name}</h2><p>{description}</p></div>
    <div className="landing-specs">{specs.material?<p><span>Matière</span><b>{String(specs.material)}</b></p>:null}{specs.dimensions?<p><span>Dimensions</span><b>{String(specs.dimensions)}</b></p>:null}{colors.length?<p><span>Finitions</span><b>{colors.join(" · ")}</b></p>:null}<p><span>Disponibilité</span><b>{Number(product.stock)>0?"Disponible sur demande":"À confirmer avec notre équipe"}</b></p></div>
