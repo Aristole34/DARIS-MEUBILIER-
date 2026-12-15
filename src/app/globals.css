@@ -815,3 +815,8 @@ body:has(.dh-home) .header-search{display:grid;place-items:center;width:36px;hei
 .landing-no-image{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(145deg,#eaf1f9,#d9e5f2);color:#46617e}
 .landing-no-image b{font-size:clamp(38px,7vw,76px);letter-spacing:.14em}
 .landing-no-image span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+.admin-delivery-quote{display:grid;gap:7px;margin:8px 0;padding:9px;border:1px solid rgba(82,112,146,.18);border-radius:12px;background:#f8fafc}
+.admin-delivery-quote label{display:grid;gap:4px;font-size:11px;color:#64748b}
+.admin-delivery-quote input{width:100%;min-width:0;padding:8px 9px;border:1px solid #dbe3ed;border-radius:8px;background:#fff;color:#18283d}
+.admin-delivery-quote button{border:0;border-radius:8px;padding:8px 10px;background:#e5edf7;color:#24496f;font-size:11px;font-weight:700;cursor:pointer}
