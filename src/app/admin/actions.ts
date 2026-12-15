@@ -112,7 +112,6 @@ export async function createProduct(formData: FormData) {
     price < 0 ||
     !Number.isSafeInteger(stock) ||
     stock < 0 ||
-    (!imageUrls.length && !uploadedFiles.length) ||
     imageUrls.some((url) => !/^https?:\/\//i.test(url)) ||
     uploadedFiles.some((file) => !file.type.startsWith("image/") || file.size > 8 * 1024 * 1024)
   ) {
@@ -176,13 +175,15 @@ export async function createProduct(formData: FormData) {
     is_primary: index === 0,
   }));
 
-  const { error: imageError } = await supabase.from("product_images").insert(imageRows);
-  if (imageError) {
-    if (uploadedPaths.length) {
-      await supabase.storage.from("daris-products").remove(uploadedPaths);
+  if (imageRows.length) {
+    const { error: imageError } = await supabase.from("product_images").insert(imageRows);
+    if (imageError) {
+      if (uploadedPaths.length) {
+        await supabase.storage.from("daris-products").remove(uploadedPaths);
+      }
+      await supabase.from("products").delete().eq("id", product.id);
+      redirect("/admin?section=new-product&error=image");
     }
-    await supabase.from("products").delete().eq("id", product.id);
-    redirect("/admin?section=new-product&error=image");
   }
 
   const { error: landingError } = await supabase.from("landing_campaigns").insert({
@@ -245,6 +246,17 @@ export async function setProductPublished(formData: FormData) {
   const next = String(formData.get("next") || "false") === "true";
 
   if (!id) redirect("/admin?section=catalogue&error=update");
+
+  const { data: product, error: productError } = await supabase
+    .from("products")
+    .select("id,slug,price_dzd,product_images(id)")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (productError || !product) redirect("/admin?section=catalogue&error=update");
+  if (next && (Number(product.price_dzd) <= 0 || !product.product_images?.length)) {
+    redirect("/admin?section=catalogue&error=publish-requires-image");
+  }
 
   const { data, error } = await supabase
     .from("products")
