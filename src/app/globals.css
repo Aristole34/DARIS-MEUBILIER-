@@ -771,3 +771,10 @@ body:has(.dh-home)>.header nav a:hover{border-color:var(--line);background:#fffe
  .dh-product-rail{grid-auto-columns:78%}
 }
 @media(prefers-reduced-motion:reduce){.dh-home *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.dh-featured-track{display:flex;overflow:hidden;transition:transform .32s ease;touch-action:pan-y}
+.dh-featured-card{flex:0 0 100%;min-width:100%}
+.dh-final-actions{display:flex;gap:9px;flex-wrap:wrap}
+.dh-final-actions>a{display:flex;align-items:center;gap:8px;padding:14px 18px;border-radius:999px;background:#fffefa;color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
+body:has(.dh-home) .contact-dock{display:none!important}
+@media(max-width:800px){.dh-final-actions{width:100%}.dh-final-actions>a{flex:1;justify-content:center}}
