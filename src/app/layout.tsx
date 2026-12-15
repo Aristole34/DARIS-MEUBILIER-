@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import ContactDock from "@/components/contact-dock";
 import CartIndicator from "@/components/cart-indicator";
+import {OakoryBottomNav} from "@/components/oakory-storefront";
 import "./globals.css";
 export const metadata:Metadata={title:{default:"DARIS — Furniture for living",template:"%s | DARIS"},description:"Mobilier contemporain, pièces choisies et commande simple partout en Algérie. DARIS Furniture."};
 export default function RootLayout({children}:{children:React.ReactNode}){
@@ -18,6 +19,7 @@ export default function RootLayout({children}:{children:React.ReactNode}){
    <div><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Link href="/comment-commander">Guide de commande</Link><Link href="/#atelier">Notre approche</Link></div>
    <small>© {new Date().getFullYear()} DARIS Furniture · Algérie</small>
   </footer>
+  <OakoryBottomNav/>
   <ContactDock/>
  </body></html>;
 }
