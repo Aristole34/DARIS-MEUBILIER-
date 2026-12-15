@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, Truck, PackageCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, PackageCheck } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 
 type CartLine = { slug: string; quantity: number };
