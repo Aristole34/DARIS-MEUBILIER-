@@ -53,7 +53,7 @@ export async function getProducts(): Promise<Product[]> {
         id: row.id as string, slug: row.slug as string, name: row.name as string, category,
         price: Number(row.price_dzd || 0),
         subtitle: (row.short_description || category) as string,
-        description: (row.description || "") as string, image: images[0] ? "/api/product-image/" + images[0].id : "", images: images.map((item) => "/api/product-image/" + item.id),
+        description: (row.description || "") as string, image: images[0]?.url || "", images: images.map((item) => item.url),
         material: (specs.material || "À confirmer") as string,
         dimensions: (specs.dimensions || "À confirmer") as string,
         colors: Array.isArray(specs.colors) ? specs.colors : [],
