@@ -778,3 +778,6 @@ body:has(.dh-home)>.header nav a:hover{border-color:var(--line);background:#fffe
 .dh-final-actions>a{display:flex;align-items:center;gap:8px;padding:14px 18px;border-radius:999px;background:#fffefa;color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
 body:has(.dh-home) .contact-dock{display:none!important}
 @media(max-width:800px){.dh-final-actions{width:100%}.dh-final-actions>a{flex:1;justify-content:center}}
+
+body:has(.dh-home) .header-search{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink)}
+@media(max-width:800px){body:has(.dh-home)>.header .header-actions{gap:7px}body:has(.dh-home)>.header .header-actions .cart-nav{padding:8px 9px}}
