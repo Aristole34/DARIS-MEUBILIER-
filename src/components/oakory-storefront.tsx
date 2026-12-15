@@ -127,6 +127,6 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
 export function OakoryBottomNav() {
   const [path,setPath]=useState("/");
   useEffect(()=>{setPath(window.location.pathname)},[]);
-  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store},{href:"/favoris",label:"Favoris",icon:Heart},{href:"/commandes",label:"Commandes",icon:ClipboardList},{href:"/profil",label:"Profil",icon:UserRound}];
-  return <nav className="oak-bottom-nav" aria-label="Navigation mobile">{items.filter(x=>x.href==="/"||x.href==="/boutique"||x.href==="/favoris").map(item=>{const Icon=item.icon;return <Link key={item.href} href={item.href} className={path===item.href?"active":""}><Icon size={19}/><span>{item.label}</span></Link>})}</nav>;
+  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store}];
+  return <nav className="oak-bottom-nav" aria-label="Navigation mobile">{items.map(item=>{const Icon=item.icon;return <Link key={item.href} href={item.href} className={path===item.href?"active":""}><Icon size={19}/><span>{item.label}</span></Link>})}</nav>;
 }
