@@ -1,23 +1,5 @@
-import type {Metadata} from "next";
-import Link from "next/link";
-import ContactDock from "@/components/contact-dock";
-import CartIndicator from "@/components/cart-indicator";
-import "./globals.css";
+import type {Metadata} from "next";import Link from "next/link";import ContactDock from "@/components/contact-dock";import CartIndicator from "@/components/cart-indicator";import StickyMiniCart,{MobileTabBar} from "@/components/mobile-store-dock";import {getProducts} from "@/lib/catalog";import "./globals.css";
 export const metadata:Metadata={title:{default:"DARIS — Furniture for living",template:"%s | DARIS"},description:"Mobilier contemporain, pièces choisies et commande simple partout en Algérie. DARIS Furniture."};
-export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="fr"><body>
-  <header className="header">
-   <Link href="/" className="brand" aria-label="DARIS — accueil"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></Link>
-   <nav aria-label="Navigation principale"><Link href="/boutique">Boutique</Link><Link href="/#collections">Collections</Link><Link href="/comment-commander">Comment commander</Link><Link href="/#atelier">Notre approche</Link></nav>
-   <div className="header-actions"><CartIndicator/></div>
-  </header>
-  <main>{children}</main>
-  <footer className="footer">
-   <div className="brand"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></div>
-   <p>Des pièces choisies pour habiter le quotidien.</p>
-   <div><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Link href="/comment-commander">Guide de commande</Link><Link href="/#atelier">Notre approche</Link></div>
-   <small>© {new Date().getFullYear()} DARIS Furniture · Algérie</small>
-  </footer>
-  <ContactDock/>
- </body></html>;
-}
+export default async function RootLayout({children}:{children:React.ReactNode}){const products=await getProducts();const phone=process.env.NEXT_PUBLIC_DARIS_PHONE||"",rawWa=(process.env.NEXT_PUBLIC_DARIS_WHATSAPP||phone).replace(/\D/g,""),wa=rawWa?(rawWa.startsWith("0")?"213"+rawWa.slice(1):rawWa):"";
+return <html lang="fr"><body><header className="header"><Link href="/" className="brand" aria-label="DARIS — accueil"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></Link><nav aria-label="Navigation principale"><Link href="/boutique">Boutique</Link><Link href="/#collections">Collections</Link><Link href="/comment-commander">Comment commander</Link><Link href="/#atelier">Notre approche</Link></nav><div className="header-actions"><CartIndicator/></div></header><main>{children}</main>
+<footer className="dar-footer"><div className="dar-footer-main"><div className="dar-footer-brand"><Link href="/" className="brand"><span className="brand-mark">d.</span><span>DARIS <small>FURNITURE</small></span></Link><p>Des pièces choisies pour habiter le quotidien.</p></div><div className="dar-footer-links"><b>Liens rapides</b><Link href="/boutique">Boutique</Link><Link href="/#collections">Catégories</Link><Link href="/#atelier">À propos</Link><Link href="/comment-commander">Contact</Link></div>{phone||wa?<div className="dar-footer-contact"><b>Contact</b>{phone?<a href={"tel:"+phone}>Téléphone : {phone}</a>:null}{wa?<a className="dar-footer-wa" href={"https://wa.me/"+wa} target="_blank" rel="noopener noreferrer">Contacter sur WhatsApp ↗</a>:null}</div>:null}</div><div className="dar-footer-bottom">© {new Date().getFullYear()} DARIS Meubilier. Tous droits réservés.</div></footer><StickyMiniCart products={products.map(p=>({slug:p.slug,name:p.name,price:p.price,image:p.image}))}/><MobileTabBar/><ContactDock/></body></html>}
