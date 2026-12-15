@@ -83,7 +83,7 @@ export function OakoryHome({products}:{products:OakoryProduct[]}) {
   const slides=featured.length?featured:products.filter(p=>p.image).slice(0,3);
   const picks=products.filter(p=>p.featured);
   const shown=picks;
-  const filtered=shown.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle].join(" ").toLowerCase().includes(search.toLowerCase()));
+  const filtered=shown.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle,p.material,p.dimensions,...(p.colors||[])].join(" ").toLowerCase().includes(search.toLowerCase()));
   const active=slides[slide]||slides[0];
   return <div className="oak-page">
     <section className="oak-home-top">
@@ -124,9 +124,34 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
   </div>;
 }
 
-export function OakoryBottomNav() {
+
+export function OakoryFavorites({products}:{products:OakoryProduct[]}) {
+  const [favoriteSlugs,setFavoriteSlugs]=useState<string[]>([]);
+  useEffect(()=>{
+    const refresh=()=>{
+      try {
+        const saved=JSON.parse(localStorage.getItem("daris-favorites")||"[]");
+        setFavoriteSlugs(Array.isArray(saved)?saved.filter((value):value is string=>typeof value==="string"):[]);
+      } catch { setFavoriteSlugs([]); }
+    };
+    refresh();
+    window.addEventListener("daris-favorites-updated",refresh);
+    window.addEventListener("storage",refresh);
+    return ()=>{
+      window.removeEventListener("daris-favorites-updated",refresh);
+      window.removeEventListener("storage",refresh);
+    };
+  },[]);
+  const saved=products.filter(product=>favoriteSlugs.includes(product.slug));
+  return <div className="oak-page oak-shop-page">
+    <header className="oak-shop-title"><span>DARIS / VOS FAVORIS</span><h1>Vos pièces préférées</h1><p>Votre sélection reste enregistrée sur cet appareil, sans création de compte.</p></header>
+    {saved.length?<div className="oak-shop-grid">{saved.map(product=><ProductCard key={product.slug} product={product}/>)}</div>:<div className="oak-empty"><Heart size={26}/><p>Vous n’avez pas encore ajouté de favoris.</p><Link href="/boutique">Explorer la boutique <ArrowRight size={16}/></Link></div>}
+    <CartSummary products={products}/>
+  </div>;
+}
+\nexport function OakoryBottomNav() {
   const [path,setPath]=useState("/");
   useEffect(()=>{setPath(window.location.pathname)},[]);
-  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store},{href:"/panier",label:"Panier",icon:ShoppingBag}];
+  const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store},{href:"/favoris",label:"Favoris",icon:Heart},{href:"/panier",label:"Panier",icon:ShoppingBag}];
   return <nav className="oak-bottom-nav" aria-label="Navigation mobile">{items.map(item=>{const Icon=item.icon;return <Link key={item.href} href={item.href} className={path===item.href?"active":""}><Icon size={19}/><span>{item.label}</span></Link>})}</nav>;
 }
