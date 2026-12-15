@@ -516,7 +516,7 @@ body:has(.oak-page)>.footer p,body:has(.oak-page)>.footer small{color:var(--oak-
 .oak-home-top{display:grid;gap:17px}
 .oak-search-row{display:flex;gap:10px}
 .oak-search{height:50px;display:flex;align-items:center;gap:11px;padding:0 15px;background:#fff;border:1px solid var(--oak-line);border-radius:16px;box-shadow:var(--oak-shadow);color:var(--oak-muted);flex:1;min-width:0}
-.oak-search input{width:100%;border:0;outline:0;background:transparent;color:var(--oak-text);font:400 13px inherit;min-width:0}
+.oak-search input{width:100%;border:0;outline:0;background:transparent;color:var(--oak-text);font:400 13px Inter,Arial,sans-serif;min-width:0}
 .oak-search input::placeholder{color:#929cab}
 .oak-filter-square{width:50px;height:50px;display:grid;place-items:center;border:1px solid var(--oak-line);border-radius:16px;background:#fff;color:var(--oak-navy);box-shadow:var(--oak-shadow)}
 .oak-category-row,.oak-shop-category{display:flex;gap:8px;overflow:auto;scrollbar-width:none;padding:1px 0 5px}
