@@ -114,6 +114,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   return <div className="dh-home">
     <section className="dh-hero">
       <div className="dh-hero-copy">
+        <label className="dh-home-search"><Search size={17}/><input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setSlide(0); }} placeholder="Rechercher un meuble, une catégorie…" aria-label="Rechercher dans le catalogue"/></label>
         <p className="dh-eyebrow">DARIS FURNITURE · ALGÉRIE</p>
         <h1>Votre espace,<br/><em>à votre image.</em></h1>
         <p className="dh-intro">Des meubles choisis pour créer un intérieur qui vous ressemble.</p>
