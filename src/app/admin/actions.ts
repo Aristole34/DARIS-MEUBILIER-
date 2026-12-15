@@ -295,6 +295,21 @@ export async function updateOrderStatus(formData: FormData) {
     redirect("/admin?section=orders&error=status");
   }
 
+  const { data: currentOrder, error: currentError } = await supabase
+    .from("orders")
+    .select("id,status,delivery_dzd")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (currentError || !currentOrder) redirect("/admin?section=orders&error=update");
+  if (currentOrder.status === status) {
+    refreshStore();
+    redirect("/admin?section=orders&saved=1");
+  }
+  if (["confirmed", "preparing", "processing", "shipped", "delivered"].includes(status) && currentOrder.delivery_dzd === null) {
+    redirect("/admin?section=orders&error=delivery-not-confirmed");
+  }
+
   const { data: order, error } = await supabase
     .from("orders")
     .update({ status, updated_at: new Date().toISOString() })
@@ -308,10 +323,49 @@ export async function updateOrderStatus(formData: FormData) {
     .from("order_status_history")
     .insert({ order_id: id, status });
 
-  if (historyError) redirect("/admin?section=orders&error=history");
+  if (historyError) {
+    await supabase.from("orders").update({
+      status: currentOrder.status,
+      updated_at: new Date().toISOString(),
+    }).eq("id", id);
+    redirect("/admin?section=orders&error=history");
+  }
 
   refreshStore();
   redirect("/admin?section=orders&saved=1");
+}
+
+export async function saveOrderDeliveryQuote(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(formData.get("id") || "").trim();
+  const delivery_dzd = Number(formData.get("delivery_dzd"));
+
+  if (!id || !Number.isSafeInteger(delivery_dzd) || delivery_dzd < 0) {
+    redirect("/admin?section=orders&error=delivery-quote");
+  }
+
+  const { data: order, error: readError } = await supabase
+    .from("orders")
+    .select("id,subtotal_dzd,subtotal")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (readError || !order) redirect("/admin?section=orders&error=delivery-quote");
+  const subtotal = Number(order.subtotal_dzd ?? order.subtotal ?? 0);
+  const total = subtotal + delivery_dzd;
+  if (!Number.isSafeInteger(total)) redirect("/admin?section=orders&error=delivery-quote");
+
+  const { error } = await supabase.from("orders").update({
+    delivery_dzd,
+    delivery_price: delivery_dzd,
+    total_dzd: total,
+    total,
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+
+  if (error) redirect("/admin?section=orders&error=delivery-quote");
+  refreshStore();
+  redirect("/admin?section=orders&saved=delivery-quote");
 }
 
 export async function saveDeliveryRate(formData: FormData) {
