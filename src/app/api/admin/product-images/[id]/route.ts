@@ -42,19 +42,19 @@ export async function DELETE(_request: NextRequest, context: { params: Promise<{
   const { error: deleteError } = await supabase.from("product_images").delete().eq("id", id);
   if (deleteError) return errorResponse("Impossible de retirer cette image.", 500);
 
-  if (image.storage_path) {
-    const { error: storageError } = await supabase.storage.from("daris-products").remove([image.storage_path]);
-    if (storageError) {
-      return NextResponse.json({ warning: "L’image a été retirée du catalogue, mais le fichier de stockage doit être nettoyé.", deleted: true });
-    }
-  }
-
   if (image.is_primary) {
     const { data: nextImage } = await supabase.from("product_images")
       .select("id").eq("product_id", image.product_id)
       .order("sort_order", { ascending: true }).limit(1).maybeSingle();
     if (nextImage) {
       await supabase.from("product_images").update({ is_primary: true }).eq("id", nextImage.id);
+    }
+  }
+
+  if (image.storage_path) {
+    const { error: storageError } = await supabase.storage.from("daris-products").remove([image.storage_path]);
+    if (storageError) {
+      return NextResponse.json({ warning: "L’image a été retirée du catalogue, mais le fichier de stockage doit être nettoyé.", deleted: true });
     }
   }
 
