@@ -480,3 +480,18 @@ body:has(.admin-wrap)>main{margin:0;padding:0;min-height:100vh}
  .admin-back-overview{width:100%;min-height:42px}
  .admin-panel.admin-wide{margin:0}
 }
+
+
+/* Restored product editor and admin image tools */
+.admin-landing-edit{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:20px;margin:8px 0;background:#f4f2ec;border:1px solid var(--line);border-radius:16px}
+.admin-landing-edit>.eyebrow{grid-column:1/-1;margin:0}
+.admin-landing-edit label{display:grid;gap:7px;font-size:12px;color:var(--muted)}
+.admin-landing-edit label:last-child{grid-column:1/-1}
+.admin-landing-edit input,.admin-landing-edit textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font:inherit}
+.admin-landing-edit input[type=color]{height:44px;padding:4px}
+@media(max-width:800px){.admin-landing-edit{grid-template-columns:1fr}.admin-landing-edit label:last-child{grid-column:auto}}
+.admin-image-uploader{display:grid;gap:12px;padding:18px;border:1px solid #dbe2e8;border-radius:16px;background:#f8fafc;margin:16px 0}
+.admin-image-uploader p{margin:5px 0 0;color:#64748b;font-size:13px}
+.admin-image-uploader input[type=file]{width:100%;padding:12px;border:1px dashed #aab7c4;border-radius:10px;background:#fff}
+.admin-image-uploader button:disabled{opacity:.6;cursor:wait}
+.admin-image-upload-message{font-weight:600;color:#244d3b!important}
