@@ -8,7 +8,7 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
  const [ready,setReady]=useState(false);
  const [delivery,setDelivery]=useState("home");
  useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem("daris-cart")||"[]");setItems(Array.isArray(raw)?raw:[])}catch{setItems([])}setReady(true)},[]);
- const valid=useMemo(()=>items.filter(i=>products.some(p=>p.slug===i.slug)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=20),[items,products]);
+ const valid=useMemo(()=>items.filter(i=>products.some(p=>p.slug===i.slug)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=20),[items,products]);\n const invalidItems=useMemo(()=>items.filter(i=>!products.some(p=>p.slug===i.slug)||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>20),[items,products]);
  const total=valid.reduce((sum,i)=>sum+(products.find(p=>p.slug===i.slug)?.price||0)*i.quantity,0);
  const money=(n:number)=>new Intl.NumberFormat("fr-DZ",{style:"currency",currency:"DZD",maximumFractionDigits:0}).format(n);
  if(!ready)return <div className="admin-panel">Chargement de votre panier…</div>;
@@ -32,7 +32,7 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
    {delivery==="home"?<div className="checkout-field"><label htmlFor="address">Adresse complète</label><textarea id="address" name="address" placeholder="Rue, numéro, quartier, repère…" autoComplete="street-address" rows={3} required minLength={3}/></div>:<div className="checkout-info">Le point Stopdesk sera confirmé avec vous par notre équipe après réception de la demande.</div>}
    <div className="checkout-field"><label htmlFor="notes">Instructions complémentaires <span>(facultatif)</span></label><textarea id="notes" name="notes" placeholder="Couleur souhaitée, précision sur l’adresse…" rows={3}/></div>
    <input type="hidden" name="items" value={JSON.stringify(valid)}/>
-   <button className="btn checkout-submit" type="submit">Envoyer ma demande de commande <span>↗</span></button>
+   <button className="btn checkout-submit" type="submit" disabled={invalidItems.length>0}>Envoyer ma demande de commande <span>↗</span></button>
    <small className="checkout-legal">En envoyant cette demande, vous autorisez DARIS à vous contacter pour confirmer les détails de votre commande.</small>
   </form>
  </div>;
