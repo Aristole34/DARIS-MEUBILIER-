@@ -811,3 +811,7 @@ body:has(.dh-home) .header-search{display:grid;place-items:center;width:36px;hei
 .cart-qty button:disabled{opacity:.35;cursor:not-allowed}
 .cart-row .form-error{grid-column:1/-1}
 @media(max-width:700px){.cart-row{grid-template-columns:76px minmax(0,1fr);gap:12px}.cart-thumb{height:84px}.cart-qty{grid-column:2;justify-self:start}.cart-row>.remove-item{grid-column:2;justify-self:start}.cart-row> b:last-of-type{grid-column:1/-1;text-align:right}}
+
+.landing-no-image{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(145deg,#eaf1f9,#d9e5f2);color:#46617e}
+.landing-no-image b{font-size:clamp(38px,7vw,76px);letter-spacing:.14em}
+.landing-no-image span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
