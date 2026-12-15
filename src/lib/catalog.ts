@@ -27,7 +27,7 @@ export async function getProducts(): Promise<Product[]> {
     const productIds: string[] = rows.map((row: any) => row.id as string);
     const categoryIds: string[] = [...new Set(rows.map((row: any) => row.category_id as string).filter(Boolean))];
     const [{ data: imageRows, error: imageError }, { data: categoryRows, error: categoryError }] = await Promise.all([
-      supabase.from("product_images").select("product_id,image_url,sort_order")
+      supabase.from("product_images").select("id,product_id,image_url,sort_order")
         .in("product_id", productIds).order("sort_order", { ascending: true }),
       categoryIds.length ? supabase.from("categories").select("id,name").in("id", categoryIds)
         : Promise.resolve({ data: [], error: null } as any),
@@ -35,11 +35,11 @@ export async function getProducts(): Promise<Product[]> {
     if (imageError) console.error("DARIS catalog images query failed:", imageError.message);
     if (categoryError) console.error("DARIS catalog categories query failed:", categoryError.message);
 
-    const imagesByProduct = new Map<string, string[]>();
+    const imagesByProduct = new Map<string, { id: string; url: string }[]>();
     for (const item of imageRows || []) {
       if (!item.image_url) continue;
       const current = imagesByProduct.get(item.product_id as string) || [];
-      current.push(item.image_url as string);
+      current.push({ id: item.id as string, url: item.image_url as string });
       imagesByProduct.set(item.product_id as string, current);
     }
     const categoryById = new Map<string, string>(
@@ -53,7 +53,7 @@ export async function getProducts(): Promise<Product[]> {
         id: row.id as string, slug: row.slug as string, name: row.name as string, category,
         price: Number(row.price_dzd || 0),
         subtitle: (row.short_description || category) as string,
-        description: (row.description || "") as string, image: images[0] || "", images,
+        description: (row.description || "") as string, image: images[0] ? "/api/product-image/" + images[0].id : "", images: images.map((item) => "/api/product-image/" + item.id),
         material: (specs.material || "À confirmer") as string,
         dimensions: (specs.dimensions || "À confirmer") as string,
         colors: Array.isArray(specs.colors) ? specs.colors : [],
