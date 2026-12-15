@@ -149,7 +149,8 @@ export function OakoryFavorites({products}:{products:OakoryProduct[]}) {
     <CartSummary products={products}/>
   </div>;
 }
-\nexport function OakoryBottomNav() {
+
+export function OakoryBottomNav() {
   const [path,setPath]=useState("/");
   useEffect(()=>{setPath(window.location.pathname)},[]);
   const items=[{href:"/",label:"Accueil",icon:Home},{href:"/boutique",label:"Boutique",icon:Store},{href:"/favoris",label:"Favoris",icon:Heart},{href:"/panier",label:"Panier",icon:ShoppingBag}];
