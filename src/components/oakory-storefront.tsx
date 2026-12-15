@@ -85,7 +85,7 @@ export function OakoryHome({products}:{products:OakoryProduct[]}) {
   const shown=picks.length?picks:products;
   const filtered=shown.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle].join(" ").toLowerCase().includes(search.toLowerCase()));
   const active=slides[slide]||slides[0];
-  return <main className="oak-page">
+  return <div className="oak-page">
     <section className="oak-home-top">
       <div className="oak-search-row"><label className="oak-search"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher meubles, déco..."/></label><button className="oak-filter-square" onClick={()=>document.getElementById("oak-home-categories")?.scrollIntoView({behavior:"smooth"})} aria-label="Voir les catégories"><SlidersHorizontal size={19}/></button></div>
       <div className="oak-category-row" id="oak-home-categories">{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
@@ -102,7 +102,7 @@ export function OakoryHome({products}:{products:OakoryProduct[]}) {
     </section>
     <section className="oak-trust-strip"><div><ShoppingBag/><b>Catalogue en direct</b><small>Produits publiés par DARIS</small></div><div><Check/><b>Commande simple</b><small>Panier sans compte obligatoire</small></div><div><Heart/><b>Vos favoris</b><small>Retrouvez vos pièces préférées</small></div></section>
     <CartSummary products={products}/>
-  </main>;
+  </div>;
 }
 
 export function OakoryShop({products}:{products:OakoryProduct[]}) {
@@ -112,7 +112,7 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
   const [sheet,setSheet]=useState(false);
   const categories=["Tout",...Array.from(new Set(products.map(p=>p.category).filter(Boolean)))];
   const shown=useMemo(()=>products.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle].join(" ").toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==="asc"?a.price-b.price:sort==="desc"?b.price-a.price:sort==="recent"?0:Number(Boolean(b.featured))-Number(Boolean(a.featured))),[products,category,search,sort]);
-  return <main className="oak-page oak-shop-page">
+  return <div className="oak-page oak-shop-page">
     <div className="oak-shop-top"><Link href="/" aria-label="Retour"><ArrowLeft size={19}/></Link><label className="oak-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher dans la boutique..."/><button onClick={()=>setSheet(true)} aria-label="Filtres"><Filter size={17}/></button></label><Link href="/panier" className="oak-shop-cart" aria-label="Panier"><ShoppingBag size={20}/></Link></div>
     <header className="oak-shop-title"><span>DARIS / BOUTIQUE</span><h1>La boutique</h1><p>Trouvez les pièces parfaites pour votre espace.</p></header>
     <div className="oak-filter-pills"><button onClick={()=>setSheet(true)}><SlidersHorizontal size={15}/> Filtrer</button><button onClick={()=>setSheet(true)}>Trier <ChevronDown size={14}/></button><button onClick={()=>{setSort("asc");setSheet(true)}}>Prix <ChevronDown size={14}/></button><button onClick={()=>setSheet(true)}>Catégorie <ChevronDown size={14}/></button></div>
@@ -121,7 +121,7 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
     {shown.length?<div className="oak-shop-grid">{shown.map(p=><ProductCard key={p.slug} product={p}/>)}</div>:<div className="oak-empty">Aucun produit publié ne correspond à ces filtres.</div>}
     <FilterSheet open={sheet} onClose={()=>setSheet(false)} sort={sort} setSort={setSort} category={category} setCategory={setCategory} categories={categories}/>
     <CartSummary products={products}/>
-  </main>;
+  </div>;
 }
 
 export function OakoryBottomNav() {
