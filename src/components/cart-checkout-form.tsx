@@ -8,7 +8,8 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
  const [ready,setReady]=useState(false);
  const [delivery,setDelivery]=useState("home");
  useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem("daris-cart")||"[]");setItems(Array.isArray(raw)?raw:[])}catch{setItems([])}setReady(true)},[]);
- const valid=useMemo(()=>items.filter(i=>products.some(p=>p.slug===i.slug)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=20),[items,products]);\n const invalidItems=useMemo(()=>items.filter(i=>!products.some(p=>p.slug===i.slug)||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>20),[items,products]);
+ const valid=useMemo(()=>items.filter(i=>products.some(p=>p.slug===i.slug)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=20),[items,products]);
+ const invalidItems=useMemo(()=>items.filter(i=>!products.some(p=>p.slug===i.slug)||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>20),[items,products]);
  const total=valid.reduce((sum,i)=>sum+(products.find(p=>p.slug===i.slug)?.price||0)*i.quantity,0);
  const money=(n:number)=>new Intl.NumberFormat("fr-DZ",{style:"currency",currency:"DZD",maximumFractionDigits:0}).format(n);
  if(!ready)return <div className="admin-panel">Chargement de votre panier…</div>;
