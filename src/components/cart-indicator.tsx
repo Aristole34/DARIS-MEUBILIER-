@@ -7,5 +7,5 @@ function countItems(){try{const value=JSON.parse(localStorage.getItem("daris-car
 export default function CartIndicator(){
  const [count,setCount]=useState(0);
  useEffect(()=>{const refresh=()=>setCount(countItems());refresh();window.addEventListener("daris-cart-updated",refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener("daris-cart-updated",refresh);window.removeEventListener("storage",refresh)}},[]);
- return <Link href="/panier" className="cart-nav" aria-label={count>0?"Voir le panier, "+count+" article(s)":"Voir le panier"}><ShoppingBag size={17} strokeWidth={1.8}/><span>Panier</span><span className="cart-count" aria-live="polite">{count}</span></Link>;
+ return <Link href="/panier" className="cart-nav" aria-label={count>0?"Voir le panier, "+count+" article(s)":"Voir le panier"}><ShoppingBag size={17} strokeWidth={1.8}/><span>Panier</span>{count>0?<span className="cart-count" aria-live="polite">{count}</span>:null}</Link>;
 }
