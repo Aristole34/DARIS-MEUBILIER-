@@ -111,7 +111,7 @@ export function OakoryShop({products}:{products:OakoryProduct[]}) {
   const [sort,setSort]=useState("popular");
   const [sheet,setSheet]=useState(false);
   const categories=["Tout",...Array.from(new Set(products.map(p=>p.category).filter(Boolean)))];
-  const shown=useMemo(()=>products.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle].join(" ").toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==="asc"?a.price-b.price:sort==="desc"?b.price-a.price:sort==="recent"?0:Number(Boolean(b.featured))-Number(Boolean(a.featured))),[products,category,search,sort]);
+  const shown=useMemo(()=>products.filter(p=>(category==="Tout"||p.category===category)&&[p.name,p.category,p.subtitle,p.material,p.dimensions,...(p.colors||[])].join(" ").toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==="asc"?a.price-b.price:sort==="desc"?b.price-a.price:sort==="recent"?0:Number(Boolean(b.featured))-Number(Boolean(a.featured))),[products,category,search,sort]);
   return <div className="oak-page oak-shop-page">
     <div className="oak-shop-top"><Link href="/" aria-label="Retour"><ArrowLeft size={19}/></Link><label className="oak-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher dans la boutique..."/><button onClick={()=>setSheet(true)} aria-label="Filtres"><Filter size={17}/></button></label><Link href="/panier" className="oak-shop-cart" aria-label="Panier"><ShoppingBag size={20}/></Link></div>
     <header className="oak-shop-title"><span>DARIS / BOUTIQUE</span><h1>La boutique</h1><p>Trouvez les pièces parfaites pour votre espace.</p></header>
