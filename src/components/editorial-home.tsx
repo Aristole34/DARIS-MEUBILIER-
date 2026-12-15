@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, PackageCheck } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 
@@ -82,6 +82,7 @@ function MiniCart({ products }: { products: Product[] }) {
 export default function EditorialHome({ products }: { products: Product[] }) {
   const [slide, setSlide] = useState(0);
   const [showWhatsApp, setShowWhatsApp] = useState(true);
+  const touchStart = useRef<number | null>(null);
   const visible = useMemo(() => products.filter((p) => p.image && p.price > 0), [products]);
   const featured = visible.filter((p) => p.featured);
   const heroProducts = (featured.length ? featured : visible).slice(0, 5);
@@ -96,6 +97,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   }, [products]);
   const current = heroProducts[slide] || heroProducts[0];
   const waRaw = process.env.NEXT_PUBLIC_DARIS_WHATSAPP || process.env.NEXT_PUBLIC_DARIS_PHONE || "";
+  const phone = (process.env.NEXT_PUBLIC_DARIS_PHONE || "").replace(/[^0-9+]/g, "");
   const wa = waRaw.replace(/\D/g, "").replace(/^0/, "213");
   const waHref = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent("Bonjour DARIS, je souhaite des informations sur vos meubles.") : "";
   useEffect(() => {
@@ -120,7 +122,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         </div>
       </div>
       {current ? <div className="dh-featured-wrap">
-        <div className="dh-featured-track">
+        <div className="dh-featured-track" style={{ transform: "translateX(-" + (slide * 100) + "%)" }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current; if (Math.abs(delta) > 35) setSlide((value) => delta < 0 ? Math.min(value + 1, heroProducts.length - 1) : Math.max(value - 1, 0)); touchStart.current = null; }}>
           {heroProducts.map((product, index) => <div className={"dh-featured-card" + (index === slide ? " is-current" : "")} key={product.slug}>
             <Link href={"/p/" + product.slug} className="dh-featured-image">
               <Image src={product.image} alt={product.name} fill priority={index === 0} sizes="(max-width:700px) 82vw, 380px" unoptimized/>
@@ -160,7 +162,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       <div><span>NOTRE APPROCHE</span><h2>Des pièces pour<br/><em>votre quotidien.</em></h2><p>Découvrez notre sélection et trouvez le meuble qui s’accorde à votre espace.</p><Link href="/boutique">Découvrir DARIS <ArrowUpRight size={16}/></Link></div>
       {visible[0] ? <Link href={"/p/" + visible[0].slug} className="dh-approach-image"><Image src={visible[0].image} alt={visible[0].name} fill sizes="(max-width:700px) 90vw, 520px" unoptimized/></Link> : null}
     </section>
-    <section className="dh-final-cta"><div><span>UNE QUESTION ?</span><h2>Parlons de votre projet.</h2></div>{waHref ? <a href={waHref} target="_blank" rel="noopener noreferrer">Parler sur WhatsApp <ArrowUpRight size={17}/></a> : null}</section>
+    <section className="dh-final-cta"><div><span>UNE QUESTION ?</span><h2>Parlons de votre projet.</h2></div><div className="dh-final-actions">{waHref ? <a href={waHref} target="_blank" rel="noopener noreferrer">Parler sur WhatsApp <ArrowUpRight size={17}/></a> : null}{phone ? <a href={"tel:" + phone}>Appeler <ArrowUpRight size={17}/></a> : null}</div></section>
     {waHref && showWhatsApp ? <a className="dh-floating-wa" href={waHref} target="_blank" rel="noopener noreferrer" aria-label="Contacter DARIS sur WhatsApp"><MessageCircle size={22}/></a> : null}
     <MiniCart products={products}/>
   </div>;
