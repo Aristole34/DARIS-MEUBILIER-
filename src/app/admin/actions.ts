@@ -15,8 +15,6 @@ export async function createProduct(formData: FormData) {
   const stock = Number(formData.get("stock") || 0);
   const imageUrls = String(formData.get("image_urls") || "")
     .split(/[\n,]+/).map(value => value.trim()).filter(Boolean).slice(0, 12);
-  const uploadedFiles = formData.getAll("product_images")
-    .filter((value): value is File => value instanceof File && value.size > 0).slice(0, 12);
   const colors = String(formData.get("colors") || "").split(",").map(value => value.trim()).filter(Boolean).slice(0, 12);
   const material = String(formData.get("material") || "").trim();
   const dimensions = String(formData.get("dimensions") || "").trim();
@@ -26,8 +24,7 @@ export async function createProduct(formData: FormData) {
 
   if (!name || !slug || !Number.isSafeInteger(price) || price < 0 ||
       !Number.isSafeInteger(stock) || stock < 0 ||
-      imageUrls.some(url => !/^https?:\/\//i.test(url)) ||
-      uploadedFiles.some(file => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024)) {
+      imageUrls.some(url => !/^https?:\/\//i.test(url))) {
     redirect("/admin?error=product");
   }
 
@@ -37,36 +34,13 @@ export async function createProduct(formData: FormData) {
     is_published: false, status: "draft",
     specifications: { colors, material, dimensions },
   }).select("id").single();
-
   if (productError || !product) redirect("/admin?error=save");
 
-  const uploadedPaths: string[] = [];
-  const uploadedImages: { url: string; path: string }[] = [];
-  for (const file of uploadedFiles) {
-    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-    const path = product.id + "/" + crypto.randomUUID() + "." + extension;
-    const { error: uploadError } = await supabase.storage.from("daris-products")
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (uploadError) {
-      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-      await supabase.from("products").delete().eq("id", product.id);
-      redirect("/admin?error=upload");
-    }
-    uploadedPaths.push(path);
-    const { data: publicFile } = supabase.storage.from("daris-products").getPublicUrl(path);
-    uploadedImages.push({ url: publicFile.publicUrl, path });
-  }
-
-  const allImages = [
-    ...uploadedImages.map(image => ({ image_url: image.url, storage_path: image.path })),
-    ...imageUrls.map(url => ({ image_url: url, storage_path: null as string | null })),
-  ].slice(0, 12);
-
-  if (allImages.length) {
-    const rows = allImages.map((image, index) => ({
+  if (imageUrls.length) {
+    const rows = imageUrls.map((image_url, index) => ({
       product_id: product.id,
-      storage_path: image.storage_path,
-      image_url: image.image_url,
+      storage_path: null,
+      image_url,
       alt_text: name + " image " + (index + 1),
       alt: name,
       sort_order: index,
@@ -74,7 +48,6 @@ export async function createProduct(formData: FormData) {
     }));
     const { error: imageError } = await supabase.from("product_images").insert(rows);
     if (imageError) {
-      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
       await supabase.from("products").delete().eq("id", product.id);
       redirect("/admin?error=image");
     }
@@ -85,7 +58,7 @@ export async function createProduct(formData: FormData) {
     cta_text: landingCta, is_active: true, updated_at: new Date().toISOString(),
   }).eq("product_id", product.id);
   if (landingError) redirect("/admin?error=landing");
-  redirect("/admin?saved=1");
+  redirect("/admin?section=catalogue&edit=" + encodeURIComponent(product.id) + "&saved=created");
 }
 
 export async function updateLandingPage(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"");const title=String(formData.get("title")||"").trim();const subtitle=String(formData.get("subtitle")||"").trim();const description=String(formData.get("description")||"").trim();const cta_text=String(formData.get("cta_text")||"Commander maintenant").trim();const accent_color=String(formData.get("accent_color")||"#b99b79").trim();const is_active=formData.get("is_active")==="on";if(!id||!title||!/^#[0-9a-fA-F]{6}$/.test(accent_color))redirect("/admin?error=landing");const {error}=await supabase.from("landing_campaigns").update({title,subtitle,description,cta_text,accent_color,is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin?error=landing");redirect("/admin?saved=1");}
