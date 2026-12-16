@@ -7,8 +7,9 @@ export async function createProduct(formData: FormData) {
   const { supabase } = await requireAdmin();
   const name = String(formData.get("name") || "").trim();
   const slugSource = String(formData.get("slug") || "").trim() || name;
-  const slug = slugSource.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
+  const baseSlug = slugSource.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  let slug = baseSlug;
   const description = String(formData.get("description") || "").trim();
   const short_description = String(formData.get("short_description") || "").trim();
   const category_id = String(formData.get("category_id") || "").trim() || null;
@@ -29,13 +30,34 @@ export async function createProduct(formData: FormData) {
     redirect("/admin?error=product");
   }
 
-  const { data: duplicateSlug } = await supabase.from("products").select("id").eq("slug", slug).maybeSingle();
-  if (duplicateSlug) redirect("/admin?section=new-product&error=duplicate-slug");
+  // The products INSERT trigger also creates a landing_campaigns row using this slug.
+  // Reserve a slug that is free in BOTH tables before inserting the product, otherwise
+  // the trigger's ON CONFLICT(slug) could reassign an existing product's landing page.
+  let slugAvailable = false;
+  for (let attempt = 1; attempt <= 100; attempt++) {
+    const candidate = attempt === 1 ? baseSlug : baseSlug + "-" + attempt;
+    const [{ data: productMatch, error: productCheckError }, { data: landingMatch, error: landingCheckError }] =
+      await Promise.all([
+        supabase.from("products").select("id").eq("slug", candidate).maybeSingle(),
+        supabase.from("landing_campaigns").select("id").eq("slug", candidate).maybeSingle(),
+      ]);
+    if (productCheckError || landingCheckError) {
+      const detail = [productCheckError?.message, landingCheckError?.message].filter(Boolean).join(" | ").slice(0, 400);
+      redirect("/admin?section=new-product&error=slug-check&detail=" + encodeURIComponent(detail));
+    }
+    if (!productMatch && !landingMatch) {
+      slug = candidate;
+      slugAvailable = true;
+      break;
+    }
+  }
+  if (!slugAvailable) redirect("/admin?section=new-product&error=duplicate-slug");
 
   const { data: product, error: productError } = await supabase.from("products").insert({
     name, slug, description, short_description, category_id,
     price, price_dzd: price, stock, stock_quantity: stock,
     is_published: false, status: "draft",
+    featured: formData.get("featured") === "on",
     specifications: { colors, material, dimensions },
   }).select("id").single();
   if (productError || !product) {
@@ -63,19 +85,18 @@ export async function createProduct(formData: FormData) {
     }
   }
 
-  const { data: landingSlugTaken } = await supabase.from("landing_campaigns")
-    .select("id").eq("slug", slug).maybeSingle();
-  const landingSlug = landingSlugTaken ? slug + "-" + product.id.slice(0, 8) : slug;
-  const { error: landingError } = await supabase.from("landing_campaigns").insert({
-    product_id: product.id, slug: landingSlug,
+  // ensure_product_landing_page() already inserted this row through the DB trigger.
+  // Update that row; never insert a second landing page for the same product.
+  const { data: landing, error: landingError } = await supabase.from("landing_campaigns").update({
     title: landingTitle, subtitle: landingSubtitle, description,
     cta_text: landingCta, is_active: true, updated_at: new Date().toISOString(),
-  });
-  if (landingError) {
+  }).eq("product_id", product.id).select("id").maybeSingle();
+  if (landingError || !landing) {
     await supabase.from("products").delete().eq("id", product.id);
-    const detail = [landingError.message, landingError.details, landingError.hint].filter(Boolean).join(" | ").slice(0, 450);
+    const detail = [landingError?.message, landingError?.details, landingError?.hint]
+      .filter(Boolean).join(" | ") || "Le trigger de création de la page produit n’a retourné aucune page.";
     redirect("/admin?section=new-product&error=landing-save&code=" +
-      encodeURIComponent(landingError.code || "UNKNOWN") + "&detail=" + encodeURIComponent(detail));
+      encodeURIComponent(landingError?.code || "LANDING_NOT_CREATED") + "&detail=" + encodeURIComponent(detail.slice(0, 450)));
   }
   redirect("/admin?section=catalogue&edit=" + encodeURIComponent(product.id) + "&saved=created");
 }
@@ -100,6 +121,17 @@ export async function setProductPublished(formData: FormData) {
     is_published: next,
     status: next ? "published" : "draft",
     updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (error) redirect("/admin?section=catalogue&error=update");
+  redirect("/admin?section=catalogue&saved=1");
+}
+export async function setProductFeatured(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(formData.get("id") || "").trim();
+  const featured = String(formData.get("next") || "false") === "true";
+  if (!id) redirect("/admin?section=catalogue&error=update");
+  const { error } = await supabase.from("products").update({
+    featured, updated_at: new Date().toISOString(),
   }).eq("id", id);
   if (error) redirect("/admin?section=catalogue&error=update");
   redirect("/admin?section=catalogue&saved=1");
