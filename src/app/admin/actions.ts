@@ -17,12 +17,6 @@ export async function createProduct(formData: FormData) {
   const stock = Number(formData.get("stock") || 0);
   const imageUrls = String(formData.get("image_urls") || "")
     .split(/[\\n,]+/).map(value => value.trim()).filter(Boolean).slice(0, 12);
-  const uploadedFiles = formData.getAll("product_images")
-    .filter((value): value is File => value instanceof File && value.size > 0).slice(0, 12);
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-  if (uploadedFiles.some(file => !allowedTypes.includes(file.type) || file.size > 8 * 1024 * 1024)) {
-    redirect("/admin?section=new-product&error=invalid-image");
-  }
   const colors = String(formData.get("colors") || "").split(",").map(value => value.trim()).filter(Boolean).slice(0, 12);
   const material = String(formData.get("material") || "").trim();
   const dimensions = String(formData.get("dimensions") || "").trim();
@@ -74,38 +68,14 @@ export async function createProduct(formData: FormData) {
       encodeURIComponent(productError?.code || "NO_PRODUCT") + "&detail=" + encodeURIComponent(detail));
   }
 
-  const uploadedPaths: string[] = [];
-  const imageRows: { image_url: string; storage_path: string | null; sort_order: number; is_primary: boolean; alt_text: string; alt: string; product_id: string }[] =
-    imageUrls.map((image_url, index) => ({
-      product_id: product.id, storage_path: null, image_url,
-      alt_text: name + " image " + (index + 1), alt: name,
-      sort_order: index, is_primary: index === 0,
-    }));
-
-  for (const file of uploadedFiles) {
-    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-    const path = product.id + "/" + crypto.randomUUID() + "." + extension;
-    const { error: uploadError } = await supabase.storage.from("daris-products")
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (uploadError) {
-      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-      await supabase.from("products").delete().eq("id", product.id);
-      const detail = uploadError.message.slice(0, 350);
-      redirect("/admin?section=new-product&error=upload&detail=" + encodeURIComponent(detail));
-    }
-    uploadedPaths.push(path);
-    const { data: publicFile } = supabase.storage.from("daris-products").getPublicUrl(path);
-    imageRows.push({
-      product_id: product.id, storage_path: path, image_url: publicFile.publicUrl,
-      alt_text: name + " image " + (imageRows.length + 1), alt: name,
-      sort_order: imageRows.length, is_primary: imageRows.length === 0,
-    });
-  }
-
+  const imageRows = imageUrls.map((image_url, index) => ({
+    product_id: product.id, storage_path: null, image_url,
+    alt_text: name + " image " + (index + 1), alt: name,
+    sort_order: index, is_primary: index === 0,
+  }));
   if (imageRows.length) {
     const { error: imageError } = await supabase.from("product_images").insert(imageRows);
     if (imageError) {
-      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
       await supabase.from("products").delete().eq("id", product.id);
       const detail = imageError.message.slice(0, 350);
       redirect("/admin?section=new-product&error=image&detail=" + encodeURIComponent(detail));
