@@ -16,7 +16,7 @@ export async function createProduct(formData: FormData) {
   const price = Number(formData.get("price_dzd"));
   const stock = Number(formData.get("stock") || 0);
   const imageUrls = String(formData.get("image_urls") || "")
-    .split(/[\\n,]+/).map(value => value.trim()).filter(Boolean).slice(0, 12);
+    .split(/[\n,]+/).map(value => value.trim()).filter(Boolean).slice(0, 12);
   const colors = String(formData.get("colors") || "").split(",").map(value => value.trim()).filter(Boolean).slice(0, 12);
   const material = String(formData.get("material") || "").trim();
   const dimensions = String(formData.get("dimensions") || "").trim();
