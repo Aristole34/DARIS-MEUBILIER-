@@ -108,7 +108,7 @@ export async function createProduct(formData: FormData) {
   redirect("/admin?section=catalogue&edit=" + encodeURIComponent(product.id) + "&saved=created");
 }
 
-export async function updateLandingPage(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"");const title=String(formData.get("title")||"").trim();const subtitle=String(formData.get("subtitle")||"").trim();const description=String(formData.get("description")||"").trim();const cta_text=String(formData.get("cta_text")||"Commander maintenant").trim();const accent_color=String(formData.get("accent_color")||"#b99b79").trim();const is_active=formData.get("is_active")==="on";if(!id||!title||!/^#[0-9a-fA-F]{6}$/.test(accent_color))redirect("/admin?error=landing");const {error}=await supabase.from("landing_campaigns").update({title,subtitle,description,cta_text,accent_color,is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin?error=landing");redirect("/admin?saved=1");}
+export async function updateLandingPage(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"");const title=String(formData.get("title")||"").trim();const subtitle=String(formData.get("subtitle")||"").trim();const description=String(formData.get("description")||"").trim();const cta_text=String(formData.get("cta_text")||"Commander maintenant").trim();const accent_color=String(formData.get("accent_color")||"#b99b79").trim();const is_active=formData.get("is_active")==="on";if(!id||!title||!/^#[0-9a-fA-F]{6}$/.test(accent_color))redirect("/admin?error=landing");const {error}=await supabase.from("landing_campaigns").update({title,subtitle,description,cta_text,accent_color,is_active,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin?section=landings&error=landing");redirect("/admin?section=landings&saved=1");}
 
 export async function setProductPublished(formData: FormData) {
   const { supabase } = await requireAdmin();
@@ -221,50 +221,62 @@ export async function editProduct(formData: FormData) {
   const uploadedFiles = formData.getAll("product_images")
     .filter((value): value is File => value instanceof File && value.size > 0).slice(0, 12);
 
+  const editUrl = "/admin?section=catalogue&edit=" + encodeURIComponent(id);
   if (!id || !name || !Number.isSafeInteger(price_dzd) || price_dzd < 0 ||
       !Number.isSafeInteger(stock) || stock < 0 ||
       !/^#[0-9a-fA-F]{6}$/.test(accent_color) ||
       imageUrls.some(url => !/^https?:\/\//i.test(url)) ||
       uploadedFiles.some(file => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024)) {
-    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=product");
+    redirect(editUrl + "&error=product");
   }
 
-  const { error: productError } = await supabase.from("products").update({
+  // Read the existing landing page first. Editing must never INSERT or recreate it.
+  const { data: landingRows, error: landingReadError } = await supabase
+    .from("landing_campaigns").select("id").eq("product_id", id).limit(2);
+  if (landingReadError || !landingRows || landingRows.length !== 1) {
+    const detail = landingReadError?.message ||
+      (landingRows?.length ? "Plusieurs pages de vente sont liées à ce produit. Aucune n’a été recréée." :
+        "La page de vente existante est introuvable. Aucune nouvelle page n’a été créée.");
+    redirect(editUrl + "&error=landing&detail=" + encodeURIComponent(detail.slice(0, 400)));
+  }
+
+  const { data: savedProduct, error: productError } = await supabase.from("products").update({
     name, price: price_dzd, price_dzd, stock, stock_quantity: stock,
     category_id: categoryValue || null, short_description, description,
     updated_at: new Date().toISOString(),
-  }).eq("id", id);
-  if (productError) redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=update");
+  }).eq("id", id).select("id").maybeSingle();
+  if (productError || !savedProduct) {
+    const detail = productError?.message || "Aucune ligne produit n’a été modifiée. Vérifiez les droits UPDATE/SELECT.";
+    redirect(editUrl + "&error=update&detail=" + encodeURIComponent(detail.slice(0, 400)));
+  }
 
   const uploadedPaths: string[] = [];
   const uploadedImages: { image_url: string; storage_path: string }[] = [];
   for (const file of uploadedFiles) {
     const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-    const path = id + "/" + crypto.randomUUID() + "." + extension;
+    const storagePath = id + "/" + crypto.randomUUID() + "." + extension;
     const { error: uploadError } = await supabase.storage.from("daris-products")
-      .upload(path, file, { contentType: file.type, upsert: false });
+      .upload(storagePath, file, { contentType: file.type, upsert: false });
     if (uploadError) {
       if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-      redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=upload");
+      redirect(editUrl + "&error=upload");
     }
-    uploadedPaths.push(path);
-    const { data: publicFile } = supabase.storage.from("daris-products").getPublicUrl(path);
-    uploadedImages.push({ image_url: publicFile.publicUrl, storage_path: path });
+    uploadedPaths.push(storagePath);
+    const { data: publicFile } = supabase.storage.from("daris-products").getPublicUrl(storagePath);
+    uploadedImages.push({ image_url: publicFile.publicUrl, storage_path: storagePath });
   }
 
-  // product_id is NOT unique in landing_campaigns, so upsert(onConflict: product_id)
-  // is invalid for this schema. The products trigger creates the row; update it by FK.
-  const { data: landing, error: landingError } = await supabase.from("landing_campaigns").update({
+  // Update the exact existing landing row by its primary key. Keep its slug and
+  // active/inactive state unchanged; do not create or reactivate a landing page.
+  const { data: savedLanding, error: landingError } = await supabase.from("landing_campaigns").update({
     title: landing_title, subtitle: landing_subtitle,
     description: landing_description, cta_text: landing_cta,
-    accent_color, is_active: true, updated_at: new Date().toISOString(),
-  }).eq("product_id", id).select("id").maybeSingle();
-  if (landingError || !landing) {
+    accent_color, updated_at: new Date().toISOString(),
+  }).eq("id", landingRows[0].id).eq("product_id", id).select("id").maybeSingle();
+  if (landingError || !savedLanding) {
     if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-    const detail = [landingError?.message, landingError?.details, landingError?.hint]
-      .filter(Boolean).join(" | ") || "Page de vente introuvable pour ce produit.";
-    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) +
-      "&error=landing&detail=" + encodeURIComponent(detail.slice(0, 400)));
+    const detail = landingError?.message || "La page de vente existante n’a pas été modifiée.";
+    redirect(editUrl + "&error=landing&detail=" + encodeURIComponent(detail.slice(0, 400)));
   }
 
   const imagesToInsert = [
@@ -288,10 +300,10 @@ export async function editProduct(formData: FormData) {
     const { error: imageError } = await supabase.from("product_images").insert(rows);
     if (imageError) {
       if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-      redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=image");
+      redirect(editUrl + "&error=image&detail=" + encodeURIComponent(imageError.message.slice(0, 350)));
     }
   }
-  redirect("/admin?section=catalogue&saved=1");
+  redirect(editUrl + "&saved=1");
 }
 
 export async function deleteOrder(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"").trim();if(!id)redirect("/admin?section=orders&error=order");const {error:itemsError}=await supabase.from("order_items").delete().eq("order_id",id);if(itemsError)redirect("/admin?section=orders&error=delete");const {error:historyError}=await supabase.from("order_status_history").delete().eq("order_id",id);if(historyError)redirect("/admin?section=orders&error=delete");const {error}=await supabase.from("orders").delete().eq("id",id);if(error)redirect("/admin?section=orders&error=delete");redirect("/admin?section=orders&saved=deleted");}
