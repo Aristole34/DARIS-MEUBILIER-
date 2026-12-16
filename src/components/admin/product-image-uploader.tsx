@@ -38,10 +38,11 @@ export default function ProductImageUploader({ productId, productName }: { produ
     }
     setBusy(true);
     setMessage("Téléversement direct vers le stockage sécurisé…");
-    const supabase = createClient();
+    let supabase: ReturnType<typeof createClient> | null = null;
     const uploaded: { path: string; image_url: string }[] = [];
 
     try {
+      supabase = createClient();
       for (const file of files) {
         if (!(file.type in extensions) || file.size > MAX_FILE_SIZE) {
           throw new Error("Format non accepté ou image supérieure à 10 Mo.");
@@ -72,7 +73,7 @@ export default function ProductImageUploader({ productId, productName }: { produ
       if (inputRef.current) inputRef.current.value = "";
       router.refresh();
     } catch (error) {
-      if (uploaded.length) {
+      if (supabase && uploaded.length) {
         await supabase.storage.from("daris-products").remove(uploaded.map(image => image.path));
       }
       setMessage(error instanceof Error ? error.message : "Erreur de téléversement.");
