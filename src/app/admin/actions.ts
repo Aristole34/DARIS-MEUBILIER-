@@ -171,7 +171,92 @@ export async function saveOrderDeliveryQuote(formData: FormData) {
 
 export async function saveDeliveryRate(formData:FormData){const {supabase}=await requireAdmin();const wilaya_code=String(formData.get("wilaya_code")||"").trim();const wilaya_name=String(formData.get("wilaya_name")||"").trim();const delivery_method=String(formData.get("delivery_method")||"home");const price_dzd=Number(formData.get("price_dzd"));const source=String(formData.get("source")||"").trim();if(!wilaya_code||!wilaya_name||!source||!Number.isInteger(price_dzd)||price_dzd<0)redirect("/admin?error=delivery");const is_confirmed=formData.get("is_confirmed")==="on";const {error}=await supabase.from("delivery_rates").upsert({wilaya_code,wilaya_name,delivery_method,price_dzd,source,is_confirmed,verified_at:is_confirmed?new Date().toISOString():null,active:is_confirmed},{onConflict:"wilaya_code,delivery_method"});if(error)redirect("/admin?error=delivery");redirect("/admin?saved=1");}
 export async function updateProduct(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"");const name=String(formData.get("name")||"").trim();const price_dzd=Number(formData.get("price_dzd"));const stock=Number(formData.get("stock"));const shortValue=formData.get("short_description");const descriptionValue=formData.get("description");if(!id||!name||!Number.isInteger(price_dzd)||price_dzd<0||!Number.isInteger(stock)||stock<0)redirect("/admin?error=product");const changes:any={name,price:price_dzd,price_dzd,stock,stock_quantity:stock,updated_at:new Date().toISOString()};if(shortValue!==null)changes.short_description=String(shortValue).trim();if(descriptionValue!==null)changes.description=String(descriptionValue).trim();const {error}=await supabase.from("products").update(changes).eq("id",id);if(error)redirect("/admin?error=update");redirect("/admin?saved=1");}
-export async function editProduct(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"");const name=String(formData.get("name")||"").trim();const price_dzd=Number(formData.get("price_dzd"));const stock=Number(formData.get("stock"));const categoryValue=String(formData.get("category_id")||"").trim();const short_description=String(formData.get("short_description")||"").trim();const description=String(formData.get("description")||"").trim();const landing_title=String(formData.get("landing_title")||name).trim();const landing_subtitle=String(formData.get("landing_subtitle")||"").trim();const landing_description=String(formData.get("landing_description")||description).trim();const landing_cta=String(formData.get("landing_cta")||"Commander maintenant").trim();const accent_color=String(formData.get("accent_color")||"#75834a").trim();const imageUrls=String(formData.get("image_urls")||"").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).slice(0,12);const uploadedFiles=formData.getAll("product_images").filter((x):x is File=>x instanceof File&&x.size>0);if(!id||!name||!Number.isInteger(price_dzd)||price_dzd<0||!Number.isInteger(stock)||stock<0||imageUrls.some(x=>!/^https?:\/\//i.test(x))||uploadedFiles.some(file=>!file.type.startsWith("image/")||file.size>8*1024*1024))redirect("/admin?section=catalogue&edit="+encodeURIComponent(id)+"&error=product");const {error}=await supabase.from("products").update({name,price:price_dzd,price_dzd,stock,stock_quantity:stock,category_id:categoryValue||null,short_description,description,updated_at:new Date().toISOString()}).eq("id",id);if(error)redirect("/admin?section=catalogue&edit="+encodeURIComponent(id)+"&error=update");const urls:string[]=[...imageUrls];for(let i=0;i<uploadedFiles.length;i++){const file=uploadedFiles[i];const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await supabase.storage.from("daris-products").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)redirect("/admin?section=catalogue&edit="+encodeURIComponent(id)+"&error=upload");const {data:publicFile}=supabase.storage.from("daris-products").getPublicUrl(path);urls.push(publicFile.publicUrl);}const {error:landingError}=await supabase.from("landing_campaigns").upsert({product_id:id,title:landing_title,subtitle:landing_subtitle,description:landing_description,cta_text:landing_cta,accent_color,is_active:true,updated_at:new Date().toISOString()},{onConflict:"product_id"});if(landingError)redirect("/admin?section=catalogue&edit="+encodeURIComponent(id)+"&error=landing");if(urls.length){const {data:existing}=await supabase.from("product_images").select("sort_order").eq("product_id",id).order("sort_order",{ascending:false}).limit(1);const start=(existing?.[0]?.sort_order??-1)+1;const rows=urls.slice(0,12).map((url,i)=>({product_id:id,image_url:url,alt_text:name+" image "+(start+i+1),alt:name,sort_order:start+i,is_primary:false}));const {error:imageError}=await supabase.from("product_images").insert(rows);if(imageError)redirect("/admin?section=catalogue&edit="+encodeURIComponent(id)+"&error=image");}redirect("/admin?section=catalogue&saved=1");}
+export async function editProduct(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(formData.get("id") || "").trim();
+  const name = String(formData.get("name") || "").trim();
+  const price_dzd = Number(formData.get("price_dzd"));
+  const stock = Number(formData.get("stock"));
+  const categoryValue = String(formData.get("category_id") || "").trim();
+  const short_description = String(formData.get("short_description") || "").trim();
+  const description = String(formData.get("description") || "").trim();
+  const landing_title = String(formData.get("landing_title") || name).trim();
+  const landing_subtitle = String(formData.get("landing_subtitle") || "").trim();
+  const landing_description = String(formData.get("landing_description") || description).trim();
+  const landing_cta = String(formData.get("landing_cta") || "Commander maintenant").trim();
+  const accent_color = String(formData.get("accent_color") || "#75834a").trim();
+  const imageUrls = String(formData.get("image_urls") || "")
+    .split(/[\n,]+/).map(value => value.trim()).filter(Boolean).slice(0, 12);
+  const uploadedFiles = formData.getAll("product_images")
+    .filter((value): value is File => value instanceof File && value.size > 0).slice(0, 12);
+
+  if (!id || !name || !Number.isSafeInteger(price_dzd) || price_dzd < 0 ||
+      !Number.isSafeInteger(stock) || stock < 0 ||
+      !/^#[0-9a-fA-F]{6}$/.test(accent_color) ||
+      imageUrls.some(url => !/^https?:\/\//i.test(url)) ||
+      uploadedFiles.some(file => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024)) {
+    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=product");
+  }
+
+  const { error: productError } = await supabase.from("products").update({
+    name, price: price_dzd, price_dzd, stock, stock_quantity: stock,
+    category_id: categoryValue || null, short_description, description,
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (productError) redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=update");
+
+  const uploadedPaths: string[] = [];
+  const uploadedImages: { image_url: string; storage_path: string }[] = [];
+  for (const file of uploadedFiles) {
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+    const path = id + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from("daris-products")
+      .upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) {
+      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
+      redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=upload");
+    }
+    uploadedPaths.push(path);
+    const { data: publicFile } = supabase.storage.from("daris-products").getPublicUrl(path);
+    uploadedImages.push({ image_url: publicFile.publicUrl, storage_path: path });
+  }
+
+  const { error: landingError } = await supabase.from("landing_campaigns").upsert({
+    product_id: id, title: landing_title, subtitle: landing_subtitle,
+    description: landing_description, cta_text: landing_cta,
+    accent_color, is_active: true, updated_at: new Date().toISOString(),
+  }, { onConflict: "product_id" });
+  if (landingError) {
+    if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
+    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=landing");
+  }
+
+  const imagesToInsert = [
+    ...imageUrls.map(image_url => ({ image_url, storage_path: null as string | null })),
+    ...uploadedImages,
+  ].slice(0, 12);
+  if (imagesToInsert.length) {
+    const { data: existing } = await supabase.from("product_images")
+      .select("sort_order").eq("product_id", id)
+      .order("sort_order", { ascending: false }).limit(1);
+    const startOrder = (existing?.[0]?.sort_order ?? -1) + 1;
+    const rows = imagesToInsert.map((image, index) => ({
+      product_id: id,
+      image_url: image.image_url,
+      storage_path: image.storage_path,
+      alt_text: name + " image " + (startOrder + index + 1),
+      alt: name,
+      sort_order: startOrder + index,
+      is_primary: startOrder + index === 0,
+    }));
+    const { error: imageError } = await supabase.from("product_images").insert(rows);
+    if (imageError) {
+      if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
+      redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=image");
+    }
+  }
+  redirect("/admin?section=catalogue&saved=1");
+}
 
 export async function deleteOrder(formData:FormData){const {supabase}=await requireAdmin();const id=String(formData.get("id")||"").trim();if(!id)redirect("/admin?section=orders&error=order");const {error:itemsError}=await supabase.from("order_items").delete().eq("order_id",id);if(itemsError)redirect("/admin?section=orders&error=delete");const {error:historyError}=await supabase.from("order_status_history").delete().eq("order_id",id);if(historyError)redirect("/admin?section=orders&error=delete");const {error}=await supabase.from("orders").delete().eq("id",id);if(error)redirect("/admin?section=orders&error=delete");redirect("/admin?section=orders&saved=deleted");}
 
