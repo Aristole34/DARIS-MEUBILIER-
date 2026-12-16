@@ -6,7 +6,8 @@ export async function signOut(){const supabase=await createClient();await supaba
 export async function createProduct(formData: FormData) {
   const { supabase } = await requireAdmin();
   const name = String(formData.get("name") || "").trim();
-  const slug = String(formData.get("slug") || "").trim().toLowerCase()
+  const slugSource = String(formData.get("slug") || "").trim() || name;
+  const slug = slugSource.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   const description = String(formData.get("description") || "").trim();
   const short_description = String(formData.get("short_description") || "").trim();
@@ -28,13 +29,22 @@ export async function createProduct(formData: FormData) {
     redirect("/admin?error=product");
   }
 
+  const { data: duplicateSlug } = await supabase.from("products").select("id").eq("slug", slug).maybeSingle();
+  if (duplicateSlug) redirect("/admin?section=new-product&error=duplicate-slug");
+
   const { data: product, error: productError } = await supabase.from("products").insert({
     name, slug, description, short_description, category_id,
     price, price_dzd: price, stock, stock_quantity: stock,
     is_published: false, status: "draft",
     specifications: { colors, material, dimensions },
   }).select("id").single();
-  if (productError || !product) redirect("/admin?error=save");
+  if (productError || !product) {
+    const detail = productError
+      ? [productError.message, productError.details, productError.hint].filter(Boolean).join(" | ").slice(0, 450)
+      : "La base de données n’a retourné aucun identifiant produit.";
+    redirect("/admin?section=new-product&error=product-save&code=" +
+      encodeURIComponent(productError?.code || "NO_PRODUCT") + "&detail=" + encodeURIComponent(detail));
+  }
 
   if (imageUrls.length) {
     const rows = imageUrls.map((image_url, index) => ({
@@ -53,11 +63,20 @@ export async function createProduct(formData: FormData) {
     }
   }
 
-  const { error: landingError } = await supabase.from("landing_campaigns").update({
+  const { data: landingSlugTaken } = await supabase.from("landing_campaigns")
+    .select("id").eq("slug", slug).maybeSingle();
+  const landingSlug = landingSlugTaken ? slug + "-" + product.id.slice(0, 8) : slug;
+  const { error: landingError } = await supabase.from("landing_campaigns").insert({
+    product_id: product.id, slug: landingSlug,
     title: landingTitle, subtitle: landingSubtitle, description,
     cta_text: landingCta, is_active: true, updated_at: new Date().toISOString(),
-  }).eq("product_id", product.id);
-  if (landingError) redirect("/admin?error=landing");
+  });
+  if (landingError) {
+    await supabase.from("products").delete().eq("id", product.id);
+    const detail = [landingError.message, landingError.details, landingError.hint].filter(Boolean).join(" | ").slice(0, 450);
+    redirect("/admin?section=new-product&error=landing-save&code=" +
+      encodeURIComponent(landingError.code || "UNKNOWN") + "&detail=" + encodeURIComponent(detail));
+  }
   redirect("/admin?section=catalogue&edit=" + encodeURIComponent(product.id) + "&saved=created");
 }
 
