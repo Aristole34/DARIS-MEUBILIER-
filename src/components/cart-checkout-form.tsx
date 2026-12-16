@@ -9,6 +9,7 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
  const [delivery,setDelivery]=useState("home");
  useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem("daris-cart")||"[]");setItems(Array.isArray(raw)?raw:[])}catch{setItems([])}setReady(true)},[]);
  const valid=useMemo(()=>items.filter(i=>products.some(p=>p.slug===i.slug)&&Number.isInteger(i.quantity)&&i.quantity>0&&i.quantity<=20),[items,products]);
+ const invalidItems=useMemo(()=>items.filter(i=>!products.some(p=>p.slug===i.slug)||!Number.isInteger(i.quantity)||i.quantity<1||i.quantity>20),[items,products]);
  const total=valid.reduce((sum,i)=>sum+(products.find(p=>p.slug===i.slug)?.price||0)*i.quantity,0);
  const money=(n:number)=>new Intl.NumberFormat("fr-DZ",{style:"currency",currency:"DZD",maximumFractionDigits:0}).format(n);
  if(!ready)return <div className="admin-panel">Chargement de votre panier…</div>;
@@ -22,6 +23,7 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
    <div className="checkout-secure-note"><span>✓</span><div><b>Commande sans paiement en ligne</b><small>Notre équipe vous contacte pour confirmer la disponibilité et la livraison.</small></div></div>
   </aside>
   <form className="admin-panel checkout-form checkout-fields" action={action}>
+   {invalidItems.length>0?<div className="form-error" role="alert">{invalidItems.length} article(s) ne sont plus disponibles ou ont une quantité invalide. Retournez au <a href="/panier">panier</a> pour les retirer avant de commander.</div>:null}
    <div className="checkout-form-heading"><p className="eyebrow">ÉTAPE FINALE</p><h2>Où livrer votre commande ?</h2><p>Renseignez vos coordonnées pour que notre équipe puisse vous joindre.</p></div>
    <div className="checkout-field"><label htmlFor="customer_name">Nom et prénom</label><input id="customer_name" name="customer_name" placeholder="Ex. Mohamed Benali" autoComplete="name" required minLength={2}/></div>
    <div className="checkout-field"><label htmlFor="phone">Numéro de téléphone</label><input id="phone" name="phone" placeholder="05  XX XX XX XX" type="tel" inputMode="tel" autoComplete="tel" pattern="0[567][0-9]{8}" title="Entrez un numéro algérien à 10 chiffres commençant par 05, 06 ou 07." required/><small>Format accepté : 05, 06 ou 07 suivi de 8 chiffres.</small></div>
@@ -32,7 +34,7 @@ export default function CartCheckoutForm({products,action}:{products:Product[];a
    {delivery==="home"?<div className="checkout-field"><label htmlFor="address">Adresse complète</label><textarea id="address" name="address" placeholder="Rue, numéro, quartier, repère…" autoComplete="street-address" rows={3} required minLength={3}/></div>:<div className="checkout-info">Le point Stopdesk sera confirmé avec vous par notre équipe après réception de la demande.</div>}
    <div className="checkout-field"><label htmlFor="notes">Instructions complémentaires <span>(facultatif)</span></label><textarea id="notes" name="notes" placeholder="Couleur souhaitée, précision sur l’adresse…" rows={3}/></div>
    <input type="hidden" name="items" value={JSON.stringify(valid)}/>
-   <button className="btn checkout-submit" type="submit">Envoyer ma demande de commande <span>↗</span></button>
+   <button className="btn checkout-submit" type="submit" disabled={invalidItems.length>0}>Envoyer ma demande de commande <span>↗</span></button>
    <small className="checkout-legal">En envoyant cette demande, vous autorisez DARIS à vous contacter pour confirmer les détails de votre commande.</small>
   </form>
  </div>;
