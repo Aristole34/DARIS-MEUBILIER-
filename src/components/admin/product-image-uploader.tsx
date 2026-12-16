@@ -42,6 +42,7 @@ export default function ProductImageUploader({ productId, productName }: { produ
     const uploaded: { path: string; image_url: string }[] = [];
     let registrationStarted = false;
     let registrationResponseReceived = false;
+    let registrationResponseOk = false;
 
     try {
       supabase = createClient();
@@ -70,14 +71,18 @@ export default function ProductImageUploader({ productId, productName }: { produ
         body: JSON.stringify({ productId, images: uploaded }),
       });
       registrationResponseReceived = true;
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "Impossible de lier les images au produit.");
+      }
+      registrationResponseOk = true;
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Impossible de lier les images au produit.");
 
       setMessage(result.images?.length + " image(s) ajoutée(s) à " + productName + ".");
       if (inputRef.current) inputRef.current.value = "";
       router.refresh();
     } catch (error) {
-      if (supabase && uploaded.length && (!registrationStarted || registrationResponseReceived)) {
+      if (supabase && uploaded.length && (!registrationStarted || (registrationResponseReceived && !registrationResponseOk))) {
         await supabase.storage.from("daris-products").remove(uploaded.map(image => image.path));
       }
       setMessage(error instanceof Error ? error.message : "Erreur de téléversement.");
