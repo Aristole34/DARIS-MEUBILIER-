@@ -252,14 +252,19 @@ export async function editProduct(formData: FormData) {
     uploadedImages.push({ image_url: publicFile.publicUrl, storage_path: path });
   }
 
-  const { error: landingError } = await supabase.from("landing_campaigns").upsert({
-    product_id: id, title: landing_title, subtitle: landing_subtitle,
+  // product_id is NOT unique in landing_campaigns, so upsert(onConflict: product_id)
+  // is invalid for this schema. The products trigger creates the row; update it by FK.
+  const { data: landing, error: landingError } = await supabase.from("landing_campaigns").update({
+    title: landing_title, subtitle: landing_subtitle,
     description: landing_description, cta_text: landing_cta,
     accent_color, is_active: true, updated_at: new Date().toISOString(),
-  }, { onConflict: "product_id" });
-  if (landingError) {
+  }).eq("product_id", id).select("id").maybeSingle();
+  if (landingError || !landing) {
     if (uploadedPaths.length) await supabase.storage.from("daris-products").remove(uploadedPaths);
-    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) + "&error=landing");
+    const detail = [landingError?.message, landingError?.details, landingError?.hint]
+      .filter(Boolean).join(" | ") || "Page de vente introuvable pour ce produit.";
+    redirect("/admin?section=catalogue&edit=" + encodeURIComponent(id) +
+      "&error=landing&detail=" + encodeURIComponent(detail.slice(0, 400)));
   }
 
   const imagesToInsert = [
