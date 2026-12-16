@@ -1,8 +1,1 @@
-import {getProducts} from "@/lib/catalog";
-import {OakoryShop} from "@/components/oakory-storefront";
-export const dynamic="force-dynamic";
-export const metadata={title:"Boutique",description:"Découvrez la collection DARIS."};
-export default async function Boutique(){
-  const products=await getProducts();
-  return <OakoryShop products={products}/>;
-}
+import ProductGrid from "@/components/product-grid";import {getProducts,getCategories} from "@/lib/catalog";export const dynamic="force-dynamic";export default async function Boutique({searchParams}:{searchParams:Promise<{categorie?:string;q?:string}>}){const [{categorie,q},products,categories]=await Promise.all([searchParams,getProducts(),getCategories()]);const visible=categories.filter(c=>products.some(p=>p.categoryId===c.id));return <section className="shell oak-shop-page" id="filtres"><ProductGrid products={products.map(p=>({slug:p.slug,name:p.name,category:p.category,categoryId:p.categoryId||"",subtitle:p.subtitle,price:p.price,image:p.image,material:p.material,colors:p.colors}))} categories={visible} initialCategory={categorie||"all"} initialSearch={q||""}/></section>}
